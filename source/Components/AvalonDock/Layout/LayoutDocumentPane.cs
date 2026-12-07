@@ -131,6 +131,7 @@ namespace AvalonDock.Layout
 			var index = Children.IndexOf(child);
 			if (index < 0) return;
 			MoveChild(index, Children.Count(c => c.IsPinned && !ReferenceEquals(c, child)));
+			RaisePropertyChanged(nameof(PinnedChildrenCount));
 		}
 
 		/// <summary>

@@ -220,6 +220,12 @@ namespace TestApp
 		[DevFlowAction("avd.document.close-all-but-pinned", Description = "Run a document's CloseAllButPinnedCommand, by content id or title")]
 		public static string CloseAllButPinnedAction(string contentIdOrTitle) => OnUi(w => w.CloseAllButPinned(contentIdOrTitle));
 
+		[DevFlowAction("avd.document-tabs.set-option", Description = "Set a document tab option of the docking manager (pinned-separate-row, pin-button-on-unpinned, wrap) to true or false; returns avd.document-tabs.query")]
+		public static string SetDocumentTabOptionAction(string option, string value) => OnUi(w => w.SetDocumentTabOption(option, value));
+
+		[DevFlowAction("avd.document-tabs.query", Description = "Report every document tab's title, pinned state, visibility and bounds inside its tab panel")]
+		public static string QueryDocumentTabsAction() => OnUi(w => w.QueryDocumentTabs());
+
 		[DevFlowAction("avd.document.set-preview", Description = "Make a document the preview tab through its LayoutItem.IsPreview, by content id or title")]
 		public static string SetDocumentPreviewAction(string contentIdOrTitle) => OnUi(w => w.SetDocumentPreview(contentIdOrTitle));
 

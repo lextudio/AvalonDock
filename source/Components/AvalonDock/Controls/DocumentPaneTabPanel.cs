@@ -1,7 +1,9 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Data;
 using AvalonDock.Layout;
 
 namespace AvalonDock.Controls
@@ -24,6 +26,25 @@ namespace AvalonDock.Controls
 			set => SetValue(WrapTabsProperty, value);
 		}
 
+		/// <summary><see cref="PinnedTabsInSeparateRow"/> dependency property.</summary>
+		public static readonly DependencyProperty PinnedTabsInSeparateRowProperty = DependencyProperty.Register(nameof(PinnedTabsInSeparateRow), typeof(bool), typeof(DocumentPaneTabPanel),
+			new FrameworkPropertyMetadata(false, FrameworkPropertyMetadataOptions.AffectsMeasure | FrameworkPropertyMetadataOptions.AffectsArrange));
+
+		/// <summary>
+		/// Gets or sets a value indicating whether the pinned tabs are shown in rows of their own, above the other tabs.
+		/// Unless a value is set, it follows <see cref="DockingManager.DocumentPinnedTabsInSeparateRow"/>.
+		/// </summary>
+		public bool PinnedTabsInSeparateRow
+		{
+			get => (bool)GetValue(PinnedTabsInSeparateRowProperty);
+			set => SetValue(PinnedTabsInSeparateRowProperty, value);
+		}
+
+		// Pinning a tab that is already in front does not reorder the children, so the number of
+		// pinned tabs is what tells the panel that its rows have changed.
+		private static readonly DependencyProperty PinnedTabsCountProperty = DependencyProperty.Register("PinnedTabsCount", typeof(int), typeof(DocumentPaneTabPanel),
+			new FrameworkPropertyMetadata(0, FrameworkPropertyMetadataOptions.AffectsMeasure | FrameworkPropertyMetadataOptions.AffectsArrange));
+
 		/// <summary>
 		/// Initializes a new instance of the <see cref="DocumentPaneTabPanel"/> class.
 		/// </summary>
@@ -33,10 +54,39 @@ namespace AvalonDock.Controls
 		}
 
 		/// <inheritdoc/>
+		protected override void OnInitialized(EventArgs e)
+		{
+			base.OnInitialized(e);
+
+			// The panel sits in the template of a LayoutDocumentPaneControl, in every theme. Its templated
+			// parent is known by now, and is bound as the source because it is not a property a binding
+			// could follow.
+			if (TemplatedParent == null) return;
+			if (ReadLocalValue(PinnedTabsInSeparateRowProperty) == DependencyProperty.UnsetValue)
+				SetBinding(PinnedTabsInSeparateRowProperty, new Binding("Model.Root.Manager.DocumentPinnedTabsInSeparateRow") { Source = TemplatedParent });
+			SetBinding(PinnedTabsCountProperty, new Binding("Model.PinnedChildrenCount") { Source = TemplatedParent });
+		}
+
+		/// <inheritdoc/>
 		protected override Size MeasureOverride(Size availableSize)
 		{
+			if (SplitPinnedTabs(out var pinnedTabs, out var otherTabs))
+			{
+				foreach (UIElement child in Children)
+					child.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
+
+				var pinnedSize = MeasureWrappedTabs(pinnedTabs, availableSize.Width);
+				var othersSize = WrapTabs ? MeasureWrappedTabs(otherTabs, availableSize.Width) : MeasureTabLine(otherTabs);
+				return new Size(Math.Min(Math.Max(pinnedSize.Width, othersSize.Width), availableSize.Width), pinnedSize.Height + othersSize.Height);
+			}
+
 			if (WrapTabs)
-				return MeasureWrappedTabs(availableSize);
+			{
+				foreach (UIElement child in Children)
+					child.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
+
+				return MeasureWrappedTabs(VisibleTabs(), availableSize.Width);
+			}
 
 			Size desideredSize = new Size();
 			foreach (FrameworkElement child in Children)
@@ -53,20 +103,68 @@ namespace AvalonDock.Controls
 		/// <inheritdoc/>
 		protected override Size ArrangeOverride(Size finalSize)
 		{
+			if (SplitPinnedTabs(out var pinnedTabs, out var otherTabs))
+			{
+				// The pinned tabs have rows of their own, in which they are all shown; the other tabs
+				// follow below, laid out as they would be without pinned tabs.
+				var top = ArrangeWrappedTabs(pinnedTabs, 0.0, finalSize.Width);
+				if (WrapTabs)
+					ArrangeWrappedTabs(otherTabs, top, finalSize.Width);
+				else if (!ArrangeTabLine(otherTabs, top, finalSize.Width, Math.Max(finalSize.Height - top, 0.0)))
+					return ArrangeOverride(finalSize);
+
+				return finalSize;
+			}
+
 			if (WrapTabs)
-				return ArrangeWrappedTabs(finalSize);
+			{
+				ArrangeWrappedTabs(VisibleTabs(), 0.0, finalSize.Width);
+				return finalSize;
+			}
 
-			var visibleChildren = Children.Cast<UIElement>().Where(ch => ch.Visibility != System.Windows.Visibility.Collapsed).ToList();
+			return ArrangeTabLine(VisibleTabs(), 0.0, finalSize.Width, finalSize.Height) ? finalSize : ArrangeOverride(finalSize);
+		}
 
+		private static LayoutContent ContentOf(UIElement tab) => (tab as ContentControl)?.Content as LayoutContent;
+
+		private List<UIElement> VisibleTabs() => Children.Cast<UIElement>().Where(ch => ch.Visibility != System.Windows.Visibility.Collapsed).ToList();
+
+		/// <summary>
+		/// Separates the pinned tabs from the others when they are shown in rows of their own, which
+		/// needs tabs of both kinds.
+		/// </summary>
+		private bool SplitPinnedTabs(out List<UIElement> pinnedTabs, out List<UIElement> otherTabs)
+		{
+			pinnedTabs = null;
+			otherTabs = null;
+			if (!PinnedTabsInSeparateRow) return false;
+
+			var tabs = VisibleTabs();
+			pinnedTabs = tabs.Where(tab => ContentOf(tab)?.IsPinned == true).ToList();
+			if (pinnedTabs.Count == 0 || pinnedTabs.Count == tabs.Count) return false;
+			otherTabs = tabs.Except(pinnedTabs).ToList();
+			return true;
+		}
+
+		private static Size MeasureTabLine(List<UIElement> tabs)
+			=> new Size(tabs.Sum(tab => tab.DesiredSize.Width), tabs.Count == 0 ? 0.0 : tabs.Max(tab => tab.DesiredSize.Height));
+
+		/// <summary>
+		/// Arranges tabs on one line and hides those that do not fit.
+		/// </summary>
+		/// <returns><see langword="false"/> when the children were reordered to bring the selected tab
+		/// into view, so the panel has to be arranged again.</returns>
+		private bool ArrangeTabLine(List<UIElement> visibleChildren, double top, double width, double height)
+		{
 			// The preview tab is always shown, at the far end of the panel: the other tabs share what
 			// is left of the width.
 			var previewTab = visibleChildren.OfType<TabItem>().LastOrDefault(tab => tab.Content is LayoutContent content && content.IsPreview);
-			var previewWidth = previewTab == null ? 0.0 : Math.Min(previewTab.DesiredSize.Width, finalSize.Width);
-			var tabsWidth = finalSize.Width - previewWidth;
+			var previewWidth = previewTab == null ? 0.0 : Math.Min(previewTab.DesiredSize.Width, width);
+			var tabsWidth = width - previewWidth;
 			if (previewTab != null)
 			{
 				previewTab.Visibility = System.Windows.Visibility.Visible;
-				previewTab.Arrange(new Rect(tabsWidth, 0.0, previewWidth, finalSize.Height));
+				previewTab.Arrange(new Rect(tabsWidth, top, previewWidth, height));
 			}
 
 			var offset = 0.0;
@@ -100,7 +198,7 @@ namespace AvalonDock.Controls
 						{
 							parentPane.MoveChild(contentIndex, firstIndex);
 							parentSelector.SelectedContentIndex = firstIndex;
-							return ArrangeOverride(finalSize);
+							return false;
 						}
 					}
 
@@ -110,25 +208,23 @@ namespace AvalonDock.Controls
 				else
 				{
 					doc.Visibility = System.Windows.Visibility.Visible;
-					doc.Arrange(new Rect(offset, 0.0, doc.DesiredSize.Width, finalSize.Height));
+					doc.Arrange(new Rect(offset, top, doc.DesiredSize.Width, height));
 					offset += doc.ActualWidth + doc.Margin.Left + doc.Margin.Right;
 				}
 			}
 
-			return finalSize;
+			return true;
 		}
 
-		private Size MeasureWrappedTabs(Size availableSize)
+		private static Size MeasureWrappedTabs(List<UIElement> tabs, double availableWidth)
 		{
 			double rowWidth = 0;
 			double rowHeight = 0;
 			double desiredWidth = 0;
 			double desiredHeight = 0;
-			var availableWidth = availableSize.Width;
 
-			foreach (FrameworkElement child in Children.Cast<FrameworkElement>().Where(child => child.Visibility != Visibility.Collapsed))
+			foreach (var child in tabs)
 			{
-				child.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
 				var childSize = child.DesiredSize;
 
 				if (!double.IsPositiveInfinity(availableWidth) && rowWidth > 0 && rowWidth + childSize.Width > availableWidth)
@@ -148,16 +244,20 @@ namespace AvalonDock.Controls
 			return new Size(Math.Min(desiredWidth, availableWidth), desiredHeight);
 		}
 
-		private Size ArrangeWrappedTabs(Size finalSize)
+		/// <summary>
+		/// Arranges tabs in as many rows as they need.
+		/// </summary>
+		/// <returns>The bottom of the last row.</returns>
+		private static double ArrangeWrappedTabs(List<UIElement> tabs, double top, double width)
 		{
 			double offsetX = 0;
-			double offsetY = 0;
+			double offsetY = top;
 			double rowHeight = 0;
 
-			foreach (FrameworkElement child in Children.Cast<FrameworkElement>().Where(child => child.Visibility != Visibility.Collapsed))
+			foreach (var child in tabs)
 			{
 				var childSize = child.DesiredSize;
-				if (offsetX > 0 && offsetX + childSize.Width > finalSize.Width)
+				if (offsetX > 0 && offsetX + childSize.Width > width)
 				{
 					offsetX = 0;
 					offsetY += rowHeight;
@@ -170,7 +270,7 @@ namespace AvalonDock.Controls
 				rowHeight = Math.Max(rowHeight, childSize.Height);
 			}
 
-			return finalSize;
+			return offsetY + rowHeight;
 		}
 
 		/// <inheritdoc/>

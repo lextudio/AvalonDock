@@ -2141,6 +2141,57 @@ namespace TestApp
 			return QueryLayout();
 		}
 
+		public string SetDocumentTabOption(string option, string value)
+		{
+			var enabled = bool.Parse(value);
+			switch (option)
+			{
+				case "pinned-separate-row": dockManager.DocumentPinnedTabsInSeparateRow = enabled; break;
+				case "pin-button-on-unpinned": dockManager.ShowPinButtonOnUnpinnedDocumentTabs = enabled; break;
+				case "wrap": dockManager.DocumentTabsWrap = enabled; break;
+				default: throw new InvalidOperationException($"Unknown document tab option '{option}'.");
+			}
+
+			dockManager.UpdateLayout();
+			return QueryDocumentTabs();
+		}
+
+		public string QueryDocumentTabs()
+		{
+			dockManager.UpdateLayout();
+			static TabItem TabItemOf(DependencyObject element)
+			{
+				while (element != null && !(element is TabItem)) element = VisualTreeHelper.GetParent(element);
+				return (TabItem)element;
+			}
+
+			var tabs = FindVisualDescendants<LayoutDocumentTabItem>(dockManager)
+				.Where(tab => tab.Model != null && TabItemOf(tab) != null)
+				.Select(tab =>
+				{
+					var item = TabItemOf(tab);
+					var panel = VisualTreeHelper.GetParent(item) as UIElement;
+					var origin = panel == null ? default : item.TranslatePoint(default, panel);
+					return new Dictionary<string, object>
+					{
+						["title"] = tab.Model.Title,
+						["isPinned"] = tab.Model.IsPinned,
+						["isVisible"] = item.Visibility == Visibility.Visible,
+						["x"] = origin.X,
+						["y"] = origin.Y,
+						["width"] = item.ActualWidth,
+						["height"] = item.ActualHeight,
+					};
+				})
+				.ToList();
+
+			return System.Text.Json.JsonSerializer.Serialize(new Dictionary<string, object>
+			{
+				["pinnedSeparateRow"] = dockManager.DocumentPinnedTabsInSeparateRow,
+				["tabs"] = tabs,
+			});
+		}
+
 		public string SetDocumentPreview(string contentIdOrTitle)
 		{
 			DocumentLayoutItem(contentIdOrTitle).IsPreview = true;

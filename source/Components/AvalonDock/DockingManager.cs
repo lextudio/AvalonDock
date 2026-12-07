@@ -635,6 +635,44 @@ namespace AvalonDock
 			set => SetValue(DocumentTabsWrapProperty, value);
 		}
 
+		/// <summary><see cref="DocumentPinnedTabsInSeparateRow"/> dependency property.</summary>
+		public static readonly DependencyProperty DocumentPinnedTabsInSeparateRowProperty = DependencyProperty.Register(nameof(DocumentPinnedTabsInSeparateRow), typeof(bool), typeof(DockingManager),
+			new FrameworkPropertyMetadata(false));
+
+		/// <summary>
+		/// Gets or sets a value indicating whether the pinned document tabs are shown in rows of their own, above the other tabs of a document pane.
+		/// </summary>
+		/// <remarks>
+		/// The default is <see langword="false"/>, which keeps the pinned tabs in front of the others on the same row.
+		/// </remarks>
+		[Bindable(true)]
+		[Description("Gets or sets whether pinned document tabs are shown in rows of their own, above the other tabs.")]
+		[Category("Document")]
+		public bool DocumentPinnedTabsInSeparateRow
+		{
+			get => (bool)GetValue(DocumentPinnedTabsInSeparateRowProperty);
+			set => SetValue(DocumentPinnedTabsInSeparateRowProperty, value);
+		}
+
+		/// <summary><see cref="ShowPinButtonOnUnpinnedDocumentTabs"/> dependency property.</summary>
+		public static readonly DependencyProperty ShowPinButtonOnUnpinnedDocumentTabsProperty = DependencyProperty.Register(nameof(ShowPinButtonOnUnpinnedDocumentTabs), typeof(bool), typeof(DockingManager),
+			new FrameworkPropertyMetadata(false));
+
+		/// <summary>
+		/// Gets or sets a value indicating whether a document tab that is not pinned shows a pin button while the pointer is over it.
+		/// </summary>
+		/// <remarks>
+		/// The default is <see langword="false"/>: only a pinned tab shows its pin button. A theme whose tab has no pin button ignores the value.
+		/// </remarks>
+		[Bindable(true)]
+		[Description("Gets or sets whether an unpinned document tab shows a pin button while the pointer is over it.")]
+		[Category("Document")]
+		public bool ShowPinButtonOnUnpinnedDocumentTabs
+		{
+			get => (bool)GetValue(ShowPinButtonOnUnpinnedDocumentTabsProperty);
+			set => SetValue(ShowPinButtonOnUnpinnedDocumentTabsProperty, value);
+		}
+
 		/// <summary>
 		/// <see cref="AnchorablePaneTemplate"/> dependency property
 		/// </summary>
