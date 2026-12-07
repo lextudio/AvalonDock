@@ -895,7 +895,7 @@ source/
   ci.yml                  WPF: Windows build, unit tests (and FlaUI)
   release.yml             WPF: tag v* -> nuget.org (upstream behaviour)
   ci-librewpf.yml         LibreWPF: push to opendevelop + dispatch, DevFlow on five legs
-  release-librewpf.yml    LibreWPF: pack the OpenDevelop closure once (macOS) and publish it to GitHub Packages (tag librewpf-v*); no tests, requires a green CI (LibreWPF) push run for the commit
+  release-librewpf.yml    LibreWPF: pack the OpenDevelop closure once (macOS) and publish it to GitHub Packages (tag librewpf-v*); no tests, requires a green CI (LibreWPF) push run for the commit (a dispatch can waive it with skip_ci_check)
 ```
 
 Package mapping (what OpenDevelop consumes, from `NuGet.config`):
