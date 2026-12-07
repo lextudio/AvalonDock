@@ -214,6 +214,12 @@ namespace TestApp
 		[DevFlowAction("avd.document.activate", Description = "Make a document active by content id or title")]
 		public static string ActivateDocumentAction(string contentIdOrTitle) => OnUi(w => w.ActivateDocument(contentIdOrTitle));
 
+		[DevFlowAction("avd.document.toggle-pin", Description = "Run a document's TogglePinCommand (what 'Pin Tab'/'Unpin Tab' and the tab's pin button run), by content id or title")]
+		public static string ToggleDocumentPinAction(string contentIdOrTitle) => OnUi(w => w.ToggleDocumentPin(contentIdOrTitle));
+
+		[DevFlowAction("avd.document.close-all-but-pinned", Description = "Run a document's CloseAllButPinnedCommand, by content id or title")]
+		public static string CloseAllButPinnedAction(string contentIdOrTitle) => OnUi(w => w.CloseAllButPinned(contentIdOrTitle));
+
 		[DevFlowAction("avd.dialogs.query", Description = "Report the confirmations the sample has asked for since the last avd.dialogs.answer")]
 		public static string QueryDialogsAction() => OnUi(w => w.QueryDialogs());
 

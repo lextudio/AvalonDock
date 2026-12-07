@@ -1170,6 +1170,7 @@ namespace TestApp
 					["contentId"] = d.ContentId,
 					["title"] = d.Title,
 					["isVisible"] = d.IsVisible,
+					["isPinned"] = d.IsPinned,
 				}).ToList();
 
 			var floatingWindows = dockManager.Layout.Descendents()
@@ -2115,6 +2116,38 @@ namespace TestApp
 
 			button.RaiseEvent(new RoutedEventArgs(Button.ClickEvent, button));
 			return QueryLayout();
+		}
+
+		public string ToggleDocumentPin(string contentIdOrTitle)
+		{
+			var command = DocumentLayoutItem(contentIdOrTitle).TogglePinCommand;
+			if (command == null || !command.CanExecute(null))
+				throw new InvalidOperationException($"TogglePinCommand cannot run for '{contentIdOrTitle}'.");
+
+			command.Execute(null);
+			dockManager.UpdateLayout();
+			return QueryLayout();
+		}
+
+		public string CloseAllButPinned(string contentIdOrTitle)
+		{
+			var command = DocumentLayoutItem(contentIdOrTitle).CloseAllButPinnedCommand;
+			if (command == null || !command.CanExecute(null))
+				throw new InvalidOperationException($"CloseAllButPinnedCommand cannot run for '{contentIdOrTitle}'.");
+
+			command.Execute(null);
+			dockManager.UpdateLayout();
+			return QueryLayout();
+		}
+
+		private LayoutItem DocumentLayoutItem(string contentIdOrTitle)
+		{
+			var document = FindDocument(contentIdOrTitle);
+			if (document == null)
+				throw new InvalidOperationException($"No document matches '{contentIdOrTitle}'.");
+
+			return dockManager.GetLayoutItemFromModel(document)
+				?? throw new InvalidOperationException($"'{contentIdOrTitle}' has no layout item.");
 		}
 
 		public string ActivateDocument(string contentIdOrTitle)
