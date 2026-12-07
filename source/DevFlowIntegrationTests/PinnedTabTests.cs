@@ -50,8 +50,11 @@ namespace AvalonDock.DevFlowIntegrationTests
 		public async Task PinnedState_SurvivesSerialization()
 		{
 			using var client = await TryConnectAsync();
-			var initial = await AddDocumentsAsync(client);
-			var pinned = initial[^1];
+			await AddDocumentsAsync(client);
+
+			// A document the XAML layout declares: it has a ContentId, so restoring a layout brings it
+			// back. The documents added at run time have none and are dropped by a restore.
+			const string pinned = "Document 2";
 
 			Assert.DoesNotContain("IsPinned", await client.InvokeAsync("avd.layout.serialize"));
 
