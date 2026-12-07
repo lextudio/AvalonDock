@@ -94,7 +94,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v7
 
-      # global.json pins 11.0.1xx: LibreWPF.Sdk 0.1.0-preview.69 is resolved by that SDK band, and
+      # global.json pins 11.0.1xx: the pinned LibreWPF.Sdk is resolved by that SDK band, and
       # without it `dotnet build` stops before restoring ("A compatible .NET SDK was not found",
       # exit 155). The runtime stays .NET 10 because the apps target net10.0-windows.
       - name: Setup .NET 11 preview SDK
@@ -259,8 +259,8 @@ jobs:
 
       # NuGet source mapping already makes GitHub Packages the only candidate for these prefixes
       # (the most specific pattern wins over nuget.org's `*`), but a package already present in the
-      # global packages folder is never looked up again. nuget.org publishes the same
-      # 0.1.0-preview.69 version with different bits (it still carries osx-x64 and lacks the
+      # global packages folder is never looked up again. nuget.org publishes its own LibreWPF and
+      # ProGPU packages under the same ids with different bits (they still carry osx-x64 and lack the
       # OpenAvalon native staging), so a stale cache entry would silently test the wrong LibreWPF.
       # Assert the recorded source instead of assuming it. The DevFlow packages are held to the same rule:
       # their GitHub Packages build reuses the nuget.org version number on purpose, so a cached nuget.org
@@ -276,8 +276,6 @@ jobs:
                       $NUGET_PACKAGES/progpu.*/*/.nupkg.metadata \
                       $NUGET_PACKAGES/lextudio.devflow.*/*/.nupkg.metadata; do
             [ -f "$meta" ] || continue
-            # Published on nuget.org on purpose (see NuGet.config).
-            case "$meta" in */progpu.scene.native/*) continue ;; esac
             if ! grep -q "\"source\": \"${expected}\"" "$meta"; then
               echo "::error::${meta} came from $(grep -o '"source": "[^"]*"' "$meta" | cut -d'"' -f4) instead of OpenAvalon."
               status=1

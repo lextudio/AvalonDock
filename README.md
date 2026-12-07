@@ -16,8 +16,8 @@ owner-scoped; OpenAvalon publishes under lextudio) in `NuGet.config`;
 Use this single source key for both sets of packages because the endpoint is
 the same; declaring it twice can conflict with NuGet source mapping.
 otherwise NuGet can mix those fork packages with same-version upstream packages
-from nuget.org. `ProGPU.Scene.Native` is outside OpenAvalon's published closure
-and needs an exact mapping to nuget.org, which takes precedence over `ProGPU.*`.
+from nuget.org. `ProGPU.Scene.Native` is part of OpenAvalon's published closure
+and is covered by the `ProGPU.*` mapping.
 The LibreWPF UI packages use distinct `.LibreWPF` IDs.
 GitHub Packages' NuGet endpoint requires an authenticated client;
 CI uses its built-in `GITHUB_TOKEN`, while OpenDevelop's local-feed synchronizer uses

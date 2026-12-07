@@ -28,7 +28,6 @@ gh auth login
 </packageSources>
 <packageSourceMapping>
   <packageSource key="nuget.org">
-    <package pattern="ProGPU.Scene.Native" />
     <package pattern="*" />
   </packageSource>
   <packageSource key="openavalon-github">
@@ -48,9 +47,8 @@ gh auth login
 
 ## Install via NuGet
 
-Also add `<package pattern="ProGPU.Scene.Native" />` to your
-`nuget.org` source mapping. This exact rule overrides `ProGPU.*` above:
-the package is published on NuGet.org outside OpenAvalon's GitHub closure.
+Do not map `ProGPU.Scene.Native` to `nuget.org`: OpenAvalon publishes it with the
+rest of the closure, so the `ProGPU.*` rule above is the one that must apply.
 
 ### .NET CLI
 
