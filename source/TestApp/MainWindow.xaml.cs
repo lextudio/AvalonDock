@@ -2143,17 +2143,31 @@ namespace TestApp
 
 		public string SetDocumentTabOption(string option, string value)
 		{
-			var enabled = bool.Parse(value);
 			switch (option)
 			{
-				case "pinned-separate-row": dockManager.DocumentPinnedTabsInSeparateRow = enabled; break;
-				case "pin-button-on-unpinned": dockManager.ShowPinButtonOnUnpinnedDocumentTabs = enabled; break;
-				case "wrap": dockManager.DocumentTabsWrap = enabled; break;
+				case "pinned-separate-row": dockManager.DocumentPinnedTabsInSeparateRow = bool.Parse(value); break;
+				case "pin-button-on-unpinned": dockManager.ShowPinButtonOnUnpinnedDocumentTabs = bool.Parse(value); break;
+				case "wrap": dockManager.DocumentTabsWrap = bool.Parse(value); break;
+				case "placement": dockManager.DocumentTabsPlacement = (Dock)Enum.Parse(typeof(Dock), value); break;
 				default: throw new InvalidOperationException($"Unknown document tab option '{option}'.");
 			}
 
 			dockManager.UpdateLayout();
 			return QueryDocumentTabs();
+		}
+
+		public string Capture(string path)
+		{
+			UpdateLayout();
+			var root = (FrameworkElement)Content;
+			var bitmap = new System.Windows.Media.Imaging.RenderTargetBitmap(
+				(int)Math.Ceiling(root.ActualWidth * 2), (int)Math.Ceiling(root.ActualHeight * 2), 192, 192, PixelFormats.Pbgra32);
+			bitmap.Render(root);
+			var encoder = new System.Windows.Media.Imaging.BmpBitmapEncoder();
+			encoder.Frames.Add(System.Windows.Media.Imaging.BitmapFrame.Create(bitmap));
+			using (var stream = File.Create(path))
+				encoder.Save(stream);
+			return path;
 		}
 
 		public string QueryDocumentTabs()
@@ -2172,6 +2186,10 @@ namespace TestApp
 					var item = TabItemOf(tab);
 					var panel = VisualTreeHelper.GetParent(item) as UIElement;
 					var origin = panel == null ? default : item.TranslatePoint(default, panel);
+					DependencyObject ancestor = item;
+					while (ancestor != null && !(ancestor is LayoutDocumentPaneControl)) ancestor = VisualTreeHelper.GetParent(ancestor);
+					var pane = ancestor as LayoutDocumentPaneControl;
+					var inPane = pane == null ? default : item.TranslatePoint(default, pane);
 					return new Dictionary<string, object>
 					{
 						["title"] = tab.Model.Title,
@@ -2181,6 +2199,9 @@ namespace TestApp
 						["y"] = origin.Y,
 						["width"] = item.ActualWidth,
 						["height"] = item.ActualHeight,
+						["paneX"] = inPane.X,
+						["paneY"] = inPane.Y,
+						["paneWidth"] = pane?.ActualWidth ?? 0.0,
 					};
 				})
 				.ToList();

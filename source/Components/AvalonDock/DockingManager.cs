@@ -654,18 +654,38 @@ namespace AvalonDock
 			set => SetValue(DocumentPinnedTabsInSeparateRowProperty, value);
 		}
 
+		/// <summary><see cref="DocumentTabsPlacement"/> dependency property.</summary>
+		public static readonly DependencyProperty DocumentTabsPlacementProperty = DependencyProperty.Register(nameof(DocumentTabsPlacement), typeof(Dock), typeof(DockingManager),
+			new FrameworkPropertyMetadata(Dock.Top));
+
+		/// <summary>
+		/// Gets or sets the side of a document pane its tabs are on: above the documents, or as a list on the left or the right of them.
+		/// </summary>
+		/// <remarks>
+		/// The default is <see cref="Dock.Top"/>. The generic and VS2013 themes support the left and the right side; a theme whose document pane
+		/// template does not support a side, and <see cref="Dock.Bottom"/> in every theme, keeps the tabs above the documents.
+		/// </remarks>
+		[Bindable(true)]
+		[Description("Gets or sets the side of a document pane its tabs are on.")]
+		[Category("Document")]
+		public Dock DocumentTabsPlacement
+		{
+			get => (Dock)GetValue(DocumentTabsPlacementProperty);
+			set => SetValue(DocumentTabsPlacementProperty, value);
+		}
+
 		/// <summary><see cref="ShowPinButtonOnUnpinnedDocumentTabs"/> dependency property.</summary>
 		public static readonly DependencyProperty ShowPinButtonOnUnpinnedDocumentTabsProperty = DependencyProperty.Register(nameof(ShowPinButtonOnUnpinnedDocumentTabs), typeof(bool), typeof(DockingManager),
 			new FrameworkPropertyMetadata(false));
 
 		/// <summary>
-		/// Gets or sets a value indicating whether a document tab that is not pinned shows a pin button while the pointer is over it.
+		/// Gets or sets a value indicating whether a document tab that is not pinned shows a pin button while it is selected or the pointer is over it.
 		/// </summary>
 		/// <remarks>
 		/// The default is <see langword="false"/>: only a pinned tab shows its pin button. A theme whose tab has no pin button ignores the value.
 		/// </remarks>
 		[Bindable(true)]
-		[Description("Gets or sets whether an unpinned document tab shows a pin button while the pointer is over it.")]
+		[Description("Gets or sets whether an unpinned document tab shows a pin button while it is selected or the pointer is over it.")]
 		[Category("Document")]
 		public bool ShowPinButtonOnUnpinnedDocumentTabs
 		{

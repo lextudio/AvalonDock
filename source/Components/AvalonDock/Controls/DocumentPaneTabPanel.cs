@@ -40,6 +40,24 @@ namespace AvalonDock.Controls
 			set => SetValue(PinnedTabsInSeparateRowProperty, value);
 		}
 
+		/// <summary><see cref="TabsPlacement"/> dependency property.</summary>
+		public static readonly DependencyProperty TabsPlacementProperty = DependencyProperty.Register(nameof(TabsPlacement), typeof(Dock), typeof(DocumentPaneTabPanel),
+			new FrameworkPropertyMetadata(Dock.Top, FrameworkPropertyMetadataOptions.AffectsMeasure | FrameworkPropertyMetadataOptions.AffectsArrange));
+
+		/// <summary>
+		/// Gets or sets the side of the document pane the panel is on. On the left or the right the tabs are
+		/// listed one below the other, each as wide as the panel; otherwise they are laid out in rows.
+		/// A theme whose pane template can put the panel on a side binds this to
+		/// <see cref="DockingManager.DocumentTabsPlacement"/>.
+		/// </summary>
+		public Dock TabsPlacement
+		{
+			get => (Dock)GetValue(TabsPlacementProperty);
+			set => SetValue(TabsPlacementProperty, value);
+		}
+
+		private bool IsTabList => TabsPlacement == Dock.Left || TabsPlacement == Dock.Right;
+
 		// Pinning a tab that is already in front does not reorder the children, so the number of
 		// pinned tabs is what tells the panel that its rows have changed.
 		private static readonly DependencyProperty PinnedTabsCountProperty = DependencyProperty.Register("PinnedTabsCount", typeof(int), typeof(DocumentPaneTabPanel),
@@ -70,6 +88,16 @@ namespace AvalonDock.Controls
 		/// <inheritdoc/>
 		protected override Size MeasureOverride(Size availableSize)
 		{
+			if (IsTabList)
+			{
+				foreach (UIElement child in Children)
+					child.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
+
+				var tabs = VisibleTabs();
+				var listWidth = tabs.Count == 0 ? 0.0 : tabs.Max(tab => tab.DesiredSize.Width);
+				return new Size(Math.Min(listWidth, availableSize.Width), Math.Min(tabs.Sum(tab => tab.DesiredSize.Height), availableSize.Height));
+			}
+
 			if (SplitPinnedTabs(out var pinnedTabs, out var otherTabs))
 			{
 				foreach (UIElement child in Children)
@@ -103,6 +131,9 @@ namespace AvalonDock.Controls
 		/// <inheritdoc/>
 		protected override Size ArrangeOverride(Size finalSize)
 		{
+			if (IsTabList)
+				return ArrangeTabList(VisibleTabs(), finalSize) ? finalSize : ArrangeOverride(finalSize);
+
 			if (SplitPinnedTabs(out var pinnedTabs, out var otherTabs))
 			{
 				// The pinned tabs have rows of their own, in which they are all shown; the other tabs
@@ -211,6 +242,59 @@ namespace AvalonDock.Controls
 					doc.Arrange(new Rect(offset, top, doc.DesiredSize.Width, height));
 					offset += doc.ActualWidth + doc.Margin.Left + doc.Margin.Right;
 				}
+			}
+
+			return true;
+		}
+
+		/// <summary>
+		/// Arranges tabs one below the other, each as wide as the panel, and hides those that do not fit.
+		/// </summary>
+		/// <returns><see langword="false"/> when the children were reordered to bring the selected tab
+		/// into view, so the panel has to be arranged again.</returns>
+		private static bool ArrangeTabList(List<UIElement> visibleChildren, Size finalSize)
+		{
+			// The preview tab is always shown, below the tabs that fit above it.
+			var previewTab = visibleChildren.LastOrDefault(tab => ContentOf(tab)?.IsPreview == true);
+			var previewHeight = previewTab == null ? 0.0 : Math.Min(previewTab.DesiredSize.Height, finalSize.Height);
+			var tabsHeight = finalSize.Height - previewHeight;
+
+			var offset = 0.0;
+			var skipAllOthers = false;
+			foreach (var tab in visibleChildren)
+			{
+				if (ReferenceEquals(tab, previewTab)) continue;
+
+				if (skipAllOthers || offset + tab.DesiredSize.Height > tabsHeight)
+				{
+					var layoutContent = ContentOf(tab);
+					if (layoutContent != null && layoutContent.IsSelected && !tab.IsVisible && layoutContent.Parent is LayoutDocumentPane pane)
+					{
+						var contentIndex = pane.Children.IndexOf(layoutContent);
+						var firstIndex = layoutContent.IsPinned ? 0 : pane.PinnedChildrenCount;
+						if (contentIndex > firstIndex && pane.ChildrenCount > 1)
+						{
+							pane.MoveChild(contentIndex, firstIndex);
+							pane.SelectedContentIndex = firstIndex;
+							return false;
+						}
+					}
+
+					tab.Visibility = Visibility.Hidden;
+					skipAllOthers = true;
+				}
+				else
+				{
+					tab.Visibility = Visibility.Visible;
+					tab.Arrange(new Rect(0.0, offset, finalSize.Width, tab.DesiredSize.Height));
+					offset += tab.DesiredSize.Height;
+				}
+			}
+
+			if (previewTab != null)
+			{
+				previewTab.Visibility = Visibility.Visible;
+				previewTab.Arrange(new Rect(0.0, offset, finalSize.Width, previewHeight));
 			}
 
 			return true;
