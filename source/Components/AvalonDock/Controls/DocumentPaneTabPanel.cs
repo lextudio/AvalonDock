@@ -56,12 +56,26 @@ namespace AvalonDock.Controls
 			if (WrapTabs)
 				return ArrangeWrappedTabs(finalSize);
 
-			var visibleChildren = Children.Cast<UIElement>().Where(ch => ch.Visibility != System.Windows.Visibility.Collapsed);
+			var visibleChildren = Children.Cast<UIElement>().Where(ch => ch.Visibility != System.Windows.Visibility.Collapsed).ToList();
+
+			// The preview tab is always shown, at the far end of the panel: the other tabs share what
+			// is left of the width.
+			var previewTab = visibleChildren.OfType<TabItem>().LastOrDefault(tab => tab.Content is LayoutContent content && content.IsPreview);
+			var previewWidth = previewTab == null ? 0.0 : Math.Min(previewTab.DesiredSize.Width, finalSize.Width);
+			var tabsWidth = finalSize.Width - previewWidth;
+			if (previewTab != null)
+			{
+				previewTab.Visibility = System.Windows.Visibility.Visible;
+				previewTab.Arrange(new Rect(tabsWidth, 0.0, previewWidth, finalSize.Height));
+			}
+
 			var offset = 0.0;
 			var skipAllOthers = false;
 			foreach (TabItem doc in visibleChildren)
 			{
-				if (skipAllOthers || offset + doc.DesiredSize.Width > finalSize.Width)
+				if (ReferenceEquals(doc, previewTab)) continue;
+
+				if (skipAllOthers || offset + doc.DesiredSize.Width > tabsWidth)
 				{
 					bool isLayoutContentSelected = false;
 					var layoutContent = doc.Content as LayoutContent;

@@ -133,15 +133,40 @@ namespace AvalonDock.Layout
 			MoveChild(index, Children.Count(c => c.IsPinned && !ReferenceEquals(c, child)));
 		}
 
+		/// <summary>
+		/// Moves a child that just became the preview behind the other children.
+		/// </summary>
+		/// <param name="child">The child to move.</param>
+		internal void MoveToEnd(LayoutContent child)
+		{
+			var index = Children.IndexOf(child);
+			if (index < 0) return;
+			MoveChild(index, Children.Count - 1);
+		}
+
 		/// <inheritdoc/>
 		protected override int CoerceChildIndex(int index, LayoutContent child)
 		{
 			if (child == null) return index;
-			var pinnedOthers = Children.Count(c => c.IsPinned && !ReferenceEquals(c, child));
 
-			// Without pinned children nothing is constrained, and an invalid index still fails as before.
-			if (pinnedOthers == 0 && !child.IsPinned) return index;
-			return child.IsPinned ? Math.Min(index, pinnedOthers) : Math.Max(index, pinnedOthers);
+			// The index counts the other children, for an insertion as for a move.
+			var others = Children.Count(c => !ReferenceEquals(c, child));
+			if (child.IsPreview) return others;
+
+			var pinnedOthers = Children.Count(c => c.IsPinned && !ReferenceEquals(c, child));
+			var previewOthers = Children.Count(c => c.IsPreview && !ReferenceEquals(c, child));
+
+			// Without pinned or preview children nothing is constrained, and an invalid index still fails as before.
+			if (pinnedOthers == 0 && previewOthers == 0 && !child.IsPinned) return index;
+			var coerced = child.IsPinned ? Math.Min(index, pinnedOthers) : Math.Max(index, pinnedOthers);
+			return Math.Min(coerced, others - previewOthers);
+		}
+
+		/// <inheritdoc/>
+		protected override void OnChildInserting(LayoutContent child)
+		{
+			// The layout has one preview: a preview added from outside takes the place of the current one.
+			if (child != null && child.IsPreview) child.ReplaceOtherPreviews(Root);
 		}
 
 		/// <inheritdoc/>

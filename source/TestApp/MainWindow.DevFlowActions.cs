@@ -220,6 +220,12 @@ namespace TestApp
 		[DevFlowAction("avd.document.close-all-but-pinned", Description = "Run a document's CloseAllButPinnedCommand, by content id or title")]
 		public static string CloseAllButPinnedAction(string contentIdOrTitle) => OnUi(w => w.CloseAllButPinned(contentIdOrTitle));
 
+		[DevFlowAction("avd.document.set-preview", Description = "Make a document the preview tab through its LayoutItem.IsPreview, by content id or title")]
+		public static string SetDocumentPreviewAction(string contentIdOrTitle) => OnUi(w => w.SetDocumentPreview(contentIdOrTitle));
+
+		[DevFlowAction("avd.document.keep-open", Description = "Run a document's KeepOpenCommand (what 'Keep Tab Open' and the preview tab's button run), by content id or title")]
+		public static string KeepDocumentOpenAction(string contentIdOrTitle) => OnUi(w => w.KeepDocumentOpen(contentIdOrTitle));
+
 		[DevFlowAction("avd.dialogs.query", Description = "Report the confirmations the sample has asked for since the last avd.dialogs.answer")]
 		public static string QueryDialogsAction() => OnUi(w => w.QueryDialogs());
 

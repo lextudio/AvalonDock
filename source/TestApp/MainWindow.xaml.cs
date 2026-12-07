@@ -1171,6 +1171,7 @@ namespace TestApp
 					["title"] = d.Title,
 					["isVisible"] = d.IsVisible,
 					["isPinned"] = d.IsPinned,
+					["isPreview"] = d.IsPreview,
 				}).ToList();
 
 			var floatingWindows = dockManager.Layout.Descendents()
@@ -2134,6 +2135,24 @@ namespace TestApp
 			var command = DocumentLayoutItem(contentIdOrTitle).CloseAllButPinnedCommand;
 			if (command == null || !command.CanExecute(null))
 				throw new InvalidOperationException($"CloseAllButPinnedCommand cannot run for '{contentIdOrTitle}'.");
+
+			command.Execute(null);
+			dockManager.UpdateLayout();
+			return QueryLayout();
+		}
+
+		public string SetDocumentPreview(string contentIdOrTitle)
+		{
+			DocumentLayoutItem(contentIdOrTitle).IsPreview = true;
+			dockManager.UpdateLayout();
+			return QueryLayout();
+		}
+
+		public string KeepDocumentOpen(string contentIdOrTitle)
+		{
+			var command = DocumentLayoutItem(contentIdOrTitle).KeepOpenCommand;
+			if (command == null || !command.CanExecute(null))
+				throw new InvalidOperationException($"KeepOpenCommand cannot run for '{contentIdOrTitle}'.");
 
 			command.Execute(null);
 			dockManager.UpdateLayout();
