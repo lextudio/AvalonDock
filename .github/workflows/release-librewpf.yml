@@ -35,7 +35,7 @@ jobs:
   # (the packages are RID-neutral), and a publish requires that CI already passed the same commit.
   build:
     name: Build and pack
-    runs-on: macos-15
+    runs-on: macos-latest
     timeout-minutes: 60
     permissions:
       contents: read
