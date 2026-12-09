@@ -123,6 +123,9 @@ namespace TestApp
 		[DevFlowAction("avd.switch-theme", Description = "Switch AvalonDock theme by tag name")]
 		public static string SwitchThemeAction(string themeTag) => OnUi(w => w.SwitchTheme(themeTag));
 
+		[DevFlowAction("avd.vs2013.chrome-brushes", Description = "Override the VS2013 docking frame and splitter brushes on the DockingManager with a color name or #AARRGGBB (none removes the override, an empty value leaves it as it is); returns the colors the frame and the splitters paint, and the theme's Background")]
+		public static string Vs2013ChromeBrushesAction(string frame, string resizer) => OnUi(w => w.Vs2013ChromeBrushes(frame, resizer));
+
 		[DevFlowAction("avd.layout.serialize", Description = "Serialize current layout to XML and return it")]
 		public static string SerializeLayoutAction() => OnUi(w => w.SerializeLayout());
 

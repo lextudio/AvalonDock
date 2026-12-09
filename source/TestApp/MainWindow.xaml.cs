@@ -1128,6 +1128,33 @@ namespace TestApp
 			return $"Switched to '{themeTag}'";
 		}
 
+		public string Vs2013ChromeBrushes(string frame, string resizer)
+		{
+			void Override(object key, string color)
+			{
+				if (string.IsNullOrEmpty(color)) return;
+				if (color == "none")
+					dockManager.Resources.Remove(key);
+				else
+					dockManager.Resources[key] = new SolidColorBrush((Color)ColorConverter.ConvertFromString(color));
+			}
+
+			Override(AvalonDock.Themes.VS2013.Themes.ResourceKeys.DockingFrameBackground, frame);
+			Override(AvalonDock.Themes.VS2013.Themes.ResourceKeys.ResizerBackground, resizer);
+			dockManager.UpdateLayout();
+
+			static string Describe(object brush) => (brush as SolidColorBrush)?.Color.ToString() ?? "(none)";
+			return System.Text.Json.JsonSerializer.Serialize(new Dictionary<string, object>
+			{
+				["background"] = Describe(dockManager.TryFindResource(AvalonDock.Themes.VS2013.Themes.ResourceKeys.Background)),
+				["frame"] = Describe(dockManager.Background),
+				// The border of the template is what paints, not only the property of the control.
+				["resizers"] = FindVisualDescendants<LayoutGridResizerControl>(dockManager)
+					.Select(splitter => Describe(FindVisualDescendants<Border>(splitter).FirstOrDefault()?.Background))
+					.ToArray(),
+			});
+		}
+
 		public string SerializeLayout()
 		{
 			var serializer = new XmlLayoutSerializer(dockManager);
