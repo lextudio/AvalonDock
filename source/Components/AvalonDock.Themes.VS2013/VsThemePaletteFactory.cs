@@ -67,8 +67,8 @@ namespace AvalonDock.Themes
 
 			// General / frame
 			d[ResourceKeys.Background] = Brush("AutoHideTabBackgroundBegin");
-			d[ResourceKeys.DockingFrameBackground] = Brush("AutoHideTabBackgroundBegin");
-			d[ResourceKeys.ResizerBackground] = Brush("AutoHideTabBackgroundBegin");
+			d[ResourceKeys.DockingFrameBackground] = Brush("EnvironmentBackground");
+			d[ResourceKeys.ResizerBackground] = Brush("EnvironmentBackground");
 			d[ResourceKeys.PanelBorderBrush] = Brush("ToolWindowBorder");
 			d[ResourceKeys.TabBackground] = Brush("ToolWindowBackground");
 
