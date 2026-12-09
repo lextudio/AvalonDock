@@ -50,6 +50,8 @@ namespace AvalonDock.DevFlowIntegrationTests
 			tabs = await TabsAsync(client, "avd.document-tabs.set-option", "placement", "Top");
 			AssertRow(tabs);
 
+			// The other tests expect the theme the app starts with.
+			await client.InvokeAsync("avd.switch-theme", "ArcDark");
 			await AssertAppAliveAsync(client);
 		}
 

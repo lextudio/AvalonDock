@@ -78,6 +78,8 @@ namespace AvalonDock.DevFlowIntegrationTests
 			}
 			finally
 			{
+				// The other tests expect the theme the app starts with.
+				await client.InvokeAsync("avd.switch-theme", "ArcDark");
 				await client.InvokeAsync("avd.document-tabs.set-option", "placement", "Top");
 				await client.InvokeAsync("avd.document-tabs.set-option", "close-button", "true");
 				await client.InvokeAsync("avd.document-tabs.set-option", "bold-selected", "false");
