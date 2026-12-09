@@ -56,6 +56,34 @@ namespace AvalonDock.Controls
 			set => SetValue(TabsPlacementProperty, value);
 		}
 
+		/// <summary><see cref="MinTabWidth"/> dependency property.</summary>
+		public static readonly DependencyProperty MinTabWidthProperty = DependencyProperty.Register(nameof(MinTabWidth), typeof(double), typeof(DocumentPaneTabPanel),
+			new FrameworkPropertyMetadata(0.0, FrameworkPropertyMetadataOptions.AffectsMeasure | FrameworkPropertyMetadataOptions.AffectsArrange));
+
+		/// <summary>
+		/// Gets or sets the least width of a tab in the rows above the documents. Unless a value is set, it follows
+		/// <see cref="DockingManager.DocumentTabMinWidth"/>. The tabs of a list on the left or the right are not limited.
+		/// </summary>
+		public double MinTabWidth
+		{
+			get => (double)GetValue(MinTabWidthProperty);
+			set => SetValue(MinTabWidthProperty, value);
+		}
+
+		/// <summary><see cref="MaxTabWidth"/> dependency property.</summary>
+		public static readonly DependencyProperty MaxTabWidthProperty = DependencyProperty.Register(nameof(MaxTabWidth), typeof(double), typeof(DocumentPaneTabPanel),
+			new FrameworkPropertyMetadata(double.PositiveInfinity, FrameworkPropertyMetadataOptions.AffectsMeasure | FrameworkPropertyMetadataOptions.AffectsArrange));
+
+		/// <summary>
+		/// Gets or sets the greatest width of a tab in the rows above the documents. Unless a value is set, it follows
+		/// <see cref="DockingManager.DocumentTabMaxWidth"/>. The tabs of a list on the left or the right are not limited.
+		/// </summary>
+		public double MaxTabWidth
+		{
+			get => (double)GetValue(MaxTabWidthProperty);
+			set => SetValue(MaxTabWidthProperty, value);
+		}
+
 		private bool IsTabList => TabsPlacement == Dock.Left || TabsPlacement == Dock.Right;
 
 		// Pinning a tab that is already in front does not reorder the children, so the number of
@@ -83,11 +111,30 @@ namespace AvalonDock.Controls
 			if (ReadLocalValue(PinnedTabsInSeparateRowProperty) == DependencyProperty.UnsetValue)
 				SetBinding(PinnedTabsInSeparateRowProperty, new Binding("Model.Root.Manager.DocumentPinnedTabsInSeparateRow") { Source = TemplatedParent });
 			SetBinding(PinnedTabsCountProperty, new Binding("Model.PinnedChildrenCount") { Source = TemplatedParent });
+			if (ReadLocalValue(MinTabWidthProperty) == DependencyProperty.UnsetValue)
+				SetBinding(MinTabWidthProperty, new Binding("Model.Root.Manager.DocumentTabMinWidth") { Source = TemplatedParent, FallbackValue = 0.0 });
+			if (ReadLocalValue(MaxTabWidthProperty) == DependencyProperty.UnsetValue)
+				SetBinding(MaxTabWidthProperty, new Binding("Model.Root.Manager.DocumentTabMaxWidth") { Source = TemplatedParent, FallbackValue = double.PositiveInfinity });
+		}
+
+		// The limits are given to the tabs themselves, so that every layout below measures and arranges tabs
+		// that already have them. A list on a side makes every tab as wide as the list instead.
+		private void ApplyTabWidthLimits()
+		{
+			var min = IsTabList ? 0.0 : MinTabWidth;
+			var max = IsTabList ? double.PositiveInfinity : Math.Max(MaxTabWidth, min);
+			foreach (UIElement child in Children)
+			{
+				if (!(child is FrameworkElement tab)) continue;
+				if (tab.MinWidth != min) tab.SetCurrentValue(MinWidthProperty, min);
+				if (tab.MaxWidth != max) tab.SetCurrentValue(MaxWidthProperty, max);
+			}
 		}
 
 		/// <inheritdoc/>
 		protected override Size MeasureOverride(Size availableSize)
 		{
+			ApplyTabWidthLimits();
 			if (IsTabList)
 			{
 				foreach (UIElement child in Children)

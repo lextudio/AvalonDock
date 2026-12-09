@@ -220,13 +220,13 @@ namespace TestApp
 		[DevFlowAction("avd.document.close-all-but-pinned", Description = "Run a document's CloseAllButPinnedCommand, by content id or title")]
 		public static string CloseAllButPinnedAction(string contentIdOrTitle) => OnUi(w => w.CloseAllButPinned(contentIdOrTitle));
 
-		[DevFlowAction("avd.document-tabs.set-option", Description = "Set a document tab option of the docking manager (pinned-separate-row, pin-button-on-unpinned, wrap: true or false; placement: Top, Left or Right); returns avd.document-tabs.query")]
+		[DevFlowAction("avd.document-tabs.set-option", Description = "Set a document tab option of the docking manager (pinned-separate-row, pin-button-on-unpinned, wrap, close-button, bold-selected: true or false; placement: Top, Left or Right; min-width, max-width: a number, Infinity for no limit); returns avd.document-tabs.query")]
 		public static string SetDocumentTabOptionAction(string option, string value) => OnUi(w => w.SetDocumentTabOption(option, value));
 
 		[DevFlowAction("avd.capture", Description = "Render the main window's content to a BMP file (the agent's own screenshot needs a PNG encoder the portable backend lacks); returns the path")]
 		public static string CaptureAction(string path) => OnUi(w => w.Capture(path));
 
-		[DevFlowAction("avd.document-tabs.query", Description = "Report every document tab's title, pinned state, visibility and bounds inside its tab panel")]
+		[DevFlowAction("avd.document-tabs.query", Description = "Report every document tab's title, pinned and selected state, bold title, visible close button, visibility and bounds inside its tab panel")]
 		public static string QueryDocumentTabsAction() => OnUi(w => w.QueryDocumentTabs());
 
 		[DevFlowAction("avd.document.set-preview", Description = "Make a document the preview tab through its LayoutItem.IsPreview, by content id or title")]

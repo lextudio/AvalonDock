@@ -2149,6 +2149,10 @@ namespace TestApp
 				case "pin-button-on-unpinned": dockManager.ShowPinButtonOnUnpinnedDocumentTabs = bool.Parse(value); break;
 				case "wrap": dockManager.DocumentTabsWrap = bool.Parse(value); break;
 				case "placement": dockManager.DocumentTabsPlacement = (Dock)Enum.Parse(typeof(Dock), value); break;
+				case "close-button": dockManager.ShowCloseButtonOnDocumentTabs = bool.Parse(value); break;
+				case "bold-selected": dockManager.BoldSelectedDocumentTabs = bool.Parse(value); break;
+				case "min-width": dockManager.DocumentTabMinWidth = double.Parse(value, System.Globalization.CultureInfo.InvariantCulture); break;
+				case "max-width": dockManager.DocumentTabMaxWidth = double.Parse(value, System.Globalization.CultureInfo.InvariantCulture); break;
 				default: throw new InvalidOperationException($"Unknown document tab option '{option}'.");
 			}
 
@@ -2194,6 +2198,9 @@ namespace TestApp
 					{
 						["title"] = tab.Model.Title,
 						["isPinned"] = tab.Model.IsPinned,
+						["isSelected"] = tab.Model.IsSelected,
+						["isBold"] = tab.FontWeight == FontWeights.Bold,
+						["closeButtonVisible"] = FindVisualDescendants<Button>(tab).Any(button => button.Name == "DocumentCloseButton" && button.Visibility == Visibility.Visible),
 						["isVisible"] = item.Visibility == Visibility.Visible,
 						["x"] = origin.X,
 						["y"] = origin.Y,
