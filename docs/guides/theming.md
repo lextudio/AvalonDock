@@ -64,6 +64,21 @@ dotnet add package Dirkster.AvalonDock.Themes.VS2013
 | Light | `Vs2013LightTheme` |
 | Blue | `Vs2013BlueTheme` |
 
+The docking frame (around the panes) and the splitters between panes have their own brush keys,
+`DockingFrameBackground` and `ResizerBackground`. Both have the color of `Background` by default. Override
+them in the resources of the `DockingManager`, for example to let a translucent window show between the panes:
+
+```csharp
+using AvalonDock.Themes.VS2013.Themes;
+
+dockManager.Resources[ResourceKeys.DockingFrameBackground] = Brushes.Transparent;
+dockManager.Resources[ResourceKeys.ResizerBackground] = Brushes.Transparent;
+```
+
+{: .note }
+An application that overrides only `Background` to recolor the frame and the splitters must override these two
+keys as well.
+
 ### VS2010 Theme
 
 Visual Studio 2010 styling.

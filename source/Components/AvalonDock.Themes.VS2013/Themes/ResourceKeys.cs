@@ -28,6 +28,18 @@ namespace AvalonDock.Themes.VS2013.Themes
 		public static readonly ComponentResourceKey Background = new ComponentResourceKey(typeof(ResourceKeys), "Background");
 
 		/// <summary>
+		/// Gets the resource key for the brush of the docking frame: the <c>DockingManager</c> background, which
+		/// shows around the panes. The themes give it the color of <see cref="Background"/>.
+		/// </summary>
+		public static readonly ComponentResourceKey DockingFrameBackground = new ComponentResourceKey(typeof(ResourceKeys), "DockingFrameBackground");
+
+		/// <summary>
+		/// Gets the resource key for the brush of the splitters between panes. The themes give it the color of
+		/// <see cref="Background"/>.
+		/// </summary>
+		public static readonly ComponentResourceKey ResizerBackground = new ComponentResourceKey(typeof(ResourceKeys), "ResizerBackground");
+
+		/// <summary>
 		/// Gets the resource key for the panel border brush.
 		/// </summary>
 		public static readonly ComponentResourceKey PanelBorderBrush = new ComponentResourceKey(typeof(ResourceKeys), "PanelBorderBrush");
