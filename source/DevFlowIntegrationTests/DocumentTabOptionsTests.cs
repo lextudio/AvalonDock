@@ -90,6 +90,60 @@ namespace AvalonDock.DevFlowIntegrationTests
 			await AssertAppAliveAsync(client);
 		}
 
+		/// <summary>
+		/// Tabs made so wide that only one fits: the selected tab, which was the last one, is brought to
+		/// the front by the layout itself instead of staying hidden until something else lays the tabs out.
+		/// </summary>
+		[Fact]
+		public async Task SelectedTab_StaysInView_WhenAMinimumWidthHidesTheOthers()
+		{
+			using var client = await TryConnectAsync();
+			await client.InvokeAsync("avd.document.add-two");
+			await WaitUntilAsync(
+				async () => DocumentTitles(await QueryLayoutAsync(client)).Length >= 4,
+				TimeSpan.FromSeconds(5),
+				"The two extra documents were not added.");
+
+			try
+			{
+				// Select one of the documents just added. Earlier tests may have left more of that title, so
+				// the test goes by whichever tab is selected afterwards; it only must not be the first one.
+				await client.InvokeAsync("avd.document.activate", "Test2");
+				Tab[] tabs = null;
+				await WaitUntilAsync(
+					async () =>
+					{
+						tabs = await TabsAsync(client, "avd.document-tabs.query");
+						return tabs.Count(t => t.IsSelected && t.IsVisible) == 1
+							&& tabs.Any(t => t.IsVisible && t.X < tabs.Single(s => s.IsSelected && s.IsVisible).X - 0.5);
+					},
+					TimeSpan.FromSeconds(5),
+					"No tab after the first one became the selected, visible tab.");
+				var selected = tabs.Single(t => t.IsSelected && t.IsVisible);
+
+				// More than half of the pane: one tab fits, the second does not.
+				var wide = Math.Floor(selected.PaneWidth * 0.6);
+				await client.InvokeAsync("avd.document-tabs.set-option", "min-width", wide.ToString(System.Globalization.CultureInfo.InvariantCulture));
+				Tab[] narrowed = null;
+				await WaitUntilAsync(
+					async () =>
+					{
+						narrowed = await TabsAsync(client, "avd.document-tabs.query");
+						return narrowed.Any(t => t.IsSelected && t.IsVisible);
+					},
+					TimeSpan.FromSeconds(5),
+					"The selected tab stayed hidden.");
+				var shown = Assert.Single(narrowed, t => t.IsVisible);
+				Assert.True(shown.IsSelected && shown.Title == selected.Title, $"The tab in view is '{shown.Title}', selected={shown.IsSelected}; '{selected.Title}' was selected.");
+			}
+			finally
+			{
+				await client.InvokeAsync("avd.document-tabs.set-option", "min-width", "0");
+			}
+
+			await AssertAppAliveAsync(client);
+		}
+
 		private static async Task<Tab[]> TabsAsync(DevFlowClient client, string action, params string[] args)
 		{
 			using var document = JsonDocument.Parse(await client.InvokeAsync(action, args));
@@ -100,10 +154,12 @@ namespace AvalonDock.DevFlowIntegrationTests
 					ReadBool(t, "isBold"),
 					ReadBool(t, "closeButtonVisible"),
 					ReadBool(t, "isVisible"),
-					t.GetProperty("width").GetDouble()))
+					t.GetProperty("x").GetDouble(),
+					t.GetProperty("width").GetDouble(),
+					t.GetProperty("paneWidth").GetDouble()))
 				.ToArray();
 		}
 
-		private sealed record Tab(string Title, bool IsSelected, bool IsBold, bool CloseButtonVisible, bool IsVisible, double Width);
+		private sealed record Tab(string Title, bool IsSelected, bool IsBold, bool CloseButtonVisible, bool IsVisible, double X, double Width, double PaneWidth);
 	}
 }

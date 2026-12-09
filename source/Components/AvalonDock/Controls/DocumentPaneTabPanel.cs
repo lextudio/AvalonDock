@@ -251,6 +251,42 @@ namespace AvalonDock.Controls
 		/// <inheritdoc/>
 		protected override Size ArrangeOverride(Size finalSize)
 		{
+			var arranged = ArrangeTabs(finalSize);
+			ArrangeAgainForHiddenSelectedTab();
+			return arranged;
+		}
+
+		// The selected tab the panel last asked another arrange pass for, so that a tab that cannot be
+		// brought into view (it is first already and still does not fit) is asked for only once.
+		private LayoutContent _hiddenSelectedContent;
+
+		/// <summary>
+		/// A selected tab is moved to the front only once it is hidden, so the pass that hides it (the tabs
+		/// became wider, or the pane narrower) leaves the selected document without a tab. That pass asks
+		/// for another one, which brings the tab into view, instead of waiting for whatever lays the panel
+		/// out next.
+		/// </summary>
+		private void ArrangeAgainForHiddenSelectedTab()
+		{
+			LayoutContent hiddenSelected = null;
+			foreach (UIElement child in Children)
+			{
+				if (child.Visibility != Visibility.Hidden) continue;
+				var content = ContentOf(child);
+				if (content != null && content.IsSelected)
+				{
+					hiddenSelected = content;
+					break;
+				}
+			}
+
+			if (hiddenSelected != null && !ReferenceEquals(hiddenSelected, _hiddenSelectedContent))
+				Dispatcher.BeginInvoke(new Action(InvalidateArrange), System.Windows.Threading.DispatcherPriority.Loaded);
+			_hiddenSelectedContent = hiddenSelected;
+		}
+
+		private Size ArrangeTabs(Size finalSize)
+		{
 			if (IsOrderedTabList)
 			{
 				ArrangeOrderedTabList(VisibleTabs(), finalSize);
@@ -264,7 +300,7 @@ namespace AvalonDock.Controls
 			}
 
 			if (IsTabList)
-				return ArrangeTabList(VisibleTabs(), finalSize) ? finalSize : ArrangeOverride(finalSize);
+				return ArrangeTabList(VisibleTabs(), finalSize) ? finalSize : ArrangeTabs(finalSize);
 
 			if (SplitPinnedTabs(out var pinnedTabs, out var otherTabs))
 			{
@@ -274,7 +310,7 @@ namespace AvalonDock.Controls
 				if (WrapTabs)
 					ArrangeWrappedTabs(otherTabs, top, finalSize.Width);
 				else if (!ArrangeTabLine(otherTabs, top, finalSize.Width, Math.Max(finalSize.Height - top, 0.0)))
-					return ArrangeOverride(finalSize);
+					return ArrangeTabs(finalSize);
 
 				return finalSize;
 			}
@@ -285,7 +321,7 @@ namespace AvalonDock.Controls
 				return finalSize;
 			}
 
-			return ArrangeTabLine(VisibleTabs(), 0.0, finalSize.Width, finalSize.Height) ? finalSize : ArrangeOverride(finalSize);
+			return ArrangeTabLine(VisibleTabs(), 0.0, finalSize.Width, finalSize.Height) ? finalSize : ArrangeTabs(finalSize);
 		}
 
 		private static LayoutContent ContentOf(UIElement tab) => (tab as ContentControl)?.Content as LayoutContent;
