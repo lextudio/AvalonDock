@@ -31,11 +31,12 @@ env:
 
 jobs:
   # Testing belongs to CI (LibreWPF), which runs the DevFlow suite on every leg for each push to
-  # opendevelop. This workflow does not test again: it builds and packs the closure once, on macOS
-  # (the packages are RID-neutral), and a publish requires that CI already passed the same commit.
+  # opendevelop. This workflow does not test again: it builds and packs the closure once, on Linux
+  # (the packages are RID-neutral, and a hosted macOS arm64 runner is often not available), and a
+  # publish requires that CI already passed the same commit.
   build:
     name: Build and pack
-    runs-on: macos-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 60
     permissions:
       contents: read
@@ -102,7 +103,7 @@ jobs:
         uses: actions/cache@v5
         with:
           path: ${{ env.NUGET_PACKAGES }}
-          key: nuget-macos-arm64-release-${{ steps.feed.outputs.revision }}-${{ hashFiles('global.json', 'NuGet.config', 'source/**/*.csproj', 'source/**/*.props') }}
+          key: nuget-linux-x64-release-${{ steps.feed.outputs.revision }}-${{ hashFiles('global.json', 'NuGet.config', 'source/**/*.csproj', 'source/**/*.props') }}
 
       - name: Prepare GitHub Packages restore access
         shell: pwsh

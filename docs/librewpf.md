@@ -538,7 +538,7 @@ agent, so **one suite** runs on:
 |---|---|---|
 | windows-x64 | windows-2025 | real WPF |
 | windows-arm64 | windows-11-arm | real WPF |
-| macos-arm64 | macos-15 | LibreWPF (CoreGraphics/AppKit), cliclick for native input |
+| macos-arm64 | macos-latest | LibreWPF (CoreGraphics/AppKit), cliclick for native input |
 | linux-x64 | ubuntu-24.04 | LibreWPF on Xvfb + openbox, XTest for native input |
 | linux-arm64 | ubuntu-24.04-arm | same as linux-x64 |
 
@@ -998,7 +998,7 @@ Becomes simpler, with one honest caveat.
        as a failure), so on arm64 the step first runs `wsl --update --web-download` to completion (about
        30 s); after that the watchdog had nothing to stop;
        Both Windows legs pass 118/118 and gate the run like the others.
-       `release-librewpf.yml` runs no tests at all: it packs once on macOS and requires a green CI
+       `release-librewpf.yml` runs no tests at all: it packs once on Linux and requires a green CI
        (LibreWPF) push run for the commit.
 9. [x] `AGENTS.md` describes both lines.
 
