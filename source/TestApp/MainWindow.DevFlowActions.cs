@@ -220,17 +220,20 @@ namespace TestApp
 		[DevFlowAction("avd.document.close-all-but-pinned", Description = "Run a document's CloseAllButPinnedCommand, by content id or title")]
 		public static string CloseAllButPinnedAction(string contentIdOrTitle) => OnUi(w => w.CloseAllButPinned(contentIdOrTitle));
 
-		[DevFlowAction("avd.document-tabs.set-option", Description = "Set a document tab option of the docking manager (pinned-separate-row, pin-button-on-unpinned, wrap, close-button, bold-selected: true or false; placement: Top, Left or Right; min-width, max-width: a number, Infinity for no limit); returns avd.document-tabs.query")]
+		[DevFlowAction("avd.document-tabs.set-option", Description = "Set a document tab option of the docking manager (pinned-separate-row, pin-button-on-unpinned, wrap, close-button, bold-selected: true or false; placement: Top, Left or Right; min-width, max-width: a number, Infinity for no limit; list-sort: None or Alphabetical; list-group: true or false); returns avd.document-tabs.query")]
 		public static string SetDocumentTabOptionAction(string option, string value) => OnUi(w => w.SetDocumentTabOption(option, value));
 
 		[DevFlowAction("avd.capture", Description = "Render the main window's content to a BMP file (the agent's own screenshot needs a PNG encoder the portable backend lacks); returns the path")]
 		public static string CaptureAction(string path) => OnUi(w => w.Capture(path));
 
-		[DevFlowAction("avd.document-tabs.query", Description = "Report every document tab's title, pinned and selected state, bold title, visible close button, tab color and the color marks drawn for it, visibility and bounds inside its tab panel")]
+		[DevFlowAction("avd.document-tabs.query", Description = "Report every document tab's title, pinned and selected state, bold title, visible close button, tab group, tab color and the color marks drawn for it, visibility and bounds inside its tab panel, and the group headers a grouped tab list shows")]
 		public static string QueryDocumentTabsAction() => OnUi(w => w.QueryDocumentTabs());
 
 		[DevFlowAction("avd.document.set-tab-color", Description = "Set a document's tab color through its LayoutItem.TabColor, by content id or title; a color name or #AARRGGBB, or none to clear it; returns avd.document-tabs.query")]
 		public static string SetDocumentTabColorAction(string contentIdOrTitle, string color) => OnUi(w => w.SetDocumentTabColor(contentIdOrTitle, color));
+
+		[DevFlowAction("avd.document.set-tab-group", Description = "Set a document's tab group through its LayoutItem.TabGroup, by content id or title; none clears it; returns avd.document-tabs.query")]
+		public static string SetDocumentTabGroupAction(string contentIdOrTitle, string group) => OnUi(w => w.SetDocumentTabGroup(contentIdOrTitle, group));
 
 		[DevFlowAction("avd.document.set-preview", Description = "Make a document the preview tab through its LayoutItem.IsPreview, by content id or title")]
 		public static string SetDocumentPreviewAction(string contentIdOrTitle) => OnUi(w => w.SetDocumentPreview(contentIdOrTitle));

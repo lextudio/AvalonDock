@@ -609,6 +609,30 @@ namespace AvalonDock.Controls
 		}
 
 		/// <summary>
+		/// <see cref="TabGroup"/> dependency property.
+		/// </summary>
+		public static readonly DependencyProperty TabGroupProperty = DependencyProperty.Register(nameof(TabGroup), typeof(string), typeof(LayoutItem),
+				new FrameworkPropertyMetadata(null, OnTabGroupChanged));
+
+		/// <summary>
+		/// Gets or sets the name of the group the content's document tab belongs to, see <see cref="LayoutContent.TabGroup"/>.
+		/// </summary>
+		[Bindable(true)]
+		[Description("Gets/sets the name of the group the content's document tab belongs to.")]
+		[Category("Other")]
+		public string TabGroup
+		{
+			get => (string)GetValue(TabGroupProperty);
+			set => SetValue(TabGroupProperty, value);
+		}
+
+		private static void OnTabGroupChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
+		{
+			var item = (LayoutItem)d;
+			if (item.LayoutElement != null) item.LayoutElement.TabGroup = (string)e.NewValue;
+		}
+
+		/// <summary>
 		/// <see cref="TabColor"/> dependency property.
 		/// </summary>
 		public static readonly DependencyProperty TabColorProperty = DependencyProperty.Register(nameof(TabColor), typeof(Brush), typeof(LayoutItem),
@@ -1020,6 +1044,7 @@ namespace AvalonDock.Controls
 			if (LayoutElement.IsPinned) SetCurrentValue(IsPinnedProperty, true);
 			if (LayoutElement.IsPreview) SetCurrentValue(IsPreviewProperty, true);
 			if (LayoutElement.TabColor != null) SetCurrentValue(TabColorProperty, LayoutElement.TabColor);
+			if (LayoutElement.TabGroup != null) SetCurrentValue(TabGroupProperty, LayoutElement.TabGroup);
 		}
 
 		/// <summary>
@@ -1093,6 +1118,8 @@ namespace AvalonDock.Controls
 				SetCurrentValue(IsPreviewProperty, LayoutElement.IsPreview);
 			if (e.PropertyName == nameof(LayoutContent.TabColor) && LayoutElement != null)
 				SetCurrentValue(TabColorProperty, LayoutElement.TabColor);
+			if (e.PropertyName == nameof(LayoutContent.TabGroup) && LayoutElement != null)
+				SetCurrentValue(TabGroupProperty, LayoutElement.TabGroup);
 		}
 
 		private void LayoutElement_IsSelectedChanged(object sender, EventArgs e)

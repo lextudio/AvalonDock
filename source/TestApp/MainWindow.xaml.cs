@@ -2149,6 +2149,8 @@ namespace TestApp
 				case "pin-button-on-unpinned": dockManager.ShowPinButtonOnUnpinnedDocumentTabs = bool.Parse(value); break;
 				case "wrap": dockManager.DocumentTabsWrap = bool.Parse(value); break;
 				case "placement": dockManager.DocumentTabsPlacement = (Dock)Enum.Parse(typeof(Dock), value); break;
+				case "list-sort": dockManager.DocumentTabListSort = (DocumentTabListSort)Enum.Parse(typeof(DocumentTabListSort), value); break;
+				case "list-group": dockManager.GroupDocumentTabList = bool.Parse(value); break;
 				case "close-button": dockManager.ShowCloseButtonOnDocumentTabs = bool.Parse(value); break;
 				case "bold-selected": dockManager.BoldSelectedDocumentTabs = bool.Parse(value); break;
 				case "min-width": dockManager.DocumentTabMinWidth = double.Parse(value, System.Globalization.CultureInfo.InvariantCulture); break;
@@ -2205,6 +2207,7 @@ namespace TestApp
 						["isPinned"] = tab.Model.IsPinned,
 						["isSelected"] = tab.Model.IsSelected,
 						["isBold"] = tab.FontWeight == FontWeights.Bold,
+						["tabGroup"] = tab.Model.TabGroup ?? string.Empty,
 						["tabColor"] = tab.Model.TabColor is SolidColorBrush tabColor ? tabColor.Color.ToString() : string.Empty,
 						["tabColorTint"] = MarkShown("TabColorTint"),
 						["tabColorTopStripe"] = MarkShown("TabColorTopStripe"),
@@ -2226,6 +2229,10 @@ namespace TestApp
 			return System.Text.Json.JsonSerializer.Serialize(new Dictionary<string, object>
 			{
 				["pinnedSeparateRow"] = dockManager.DocumentPinnedTabsInSeparateRow,
+				["groupHeaders"] = FindVisualDescendants<DocumentPaneTabPanel>(dockManager)
+					.SelectMany(panel => panel.ListGroupHeaders)
+					.Select(header => new Dictionary<string, object> { ["name"] = header.Key, ["y"] = header.Value.Y, ["height"] = header.Value.Height })
+					.ToList(),
 				["tabs"] = tabs,
 			});
 		}
@@ -2269,6 +2276,14 @@ namespace TestApp
 			}
 
 			DocumentLayoutItem(contentIdOrTitle).TabColor = brush;
+			dockManager.UpdateLayout();
+			return QueryDocumentTabs();
+		}
+
+		/// <summary>Sets a document's tab group through its LayoutItem, as a host's container style does; "none" clears it.</summary>
+		public string SetDocumentTabGroup(string contentIdOrTitle, string group)
+		{
+			DocumentLayoutItem(contentIdOrTitle).TabGroup = string.Equals(group, "none", StringComparison.OrdinalIgnoreCase) ? null : group;
 			dockManager.UpdateLayout();
 			return QueryDocumentTabs();
 		}

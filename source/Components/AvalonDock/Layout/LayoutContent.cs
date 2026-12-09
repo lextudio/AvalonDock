@@ -478,6 +478,25 @@ namespace AvalonDock.Layout
 
 		private bool _isPreview;
 
+		private string _tabGroup;
+
+		/// <summary>
+		/// Gets or sets the name of the group this content's document tab belongs to, for example its project,
+		/// or <see langword="null"/> for none. A list of tabs on the left or the right of the documents shows the
+		/// groups under headers when <see cref="DockingManager.GroupDocumentTabList"/> is set. The value is not
+		/// stored in a layout file.
+		/// </summary>
+		public string TabGroup
+		{
+			get => _tabGroup;
+			set
+			{
+				if (_tabGroup == value) return;
+				_tabGroup = value;
+				RaisePropertyChanged(nameof(TabGroup));
+			}
+		}
+
 		private Brush _tabColor;
 
 		/// <summary>
