@@ -226,8 +226,11 @@ namespace TestApp
 		[DevFlowAction("avd.capture", Description = "Render the main window's content to a BMP file (the agent's own screenshot needs a PNG encoder the portable backend lacks); returns the path")]
 		public static string CaptureAction(string path) => OnUi(w => w.Capture(path));
 
-		[DevFlowAction("avd.document-tabs.query", Description = "Report every document tab's title, pinned and selected state, bold title, visible close button, visibility and bounds inside its tab panel")]
+		[DevFlowAction("avd.document-tabs.query", Description = "Report every document tab's title, pinned and selected state, bold title, visible close button, tab color and the color marks drawn for it, visibility and bounds inside its tab panel")]
 		public static string QueryDocumentTabsAction() => OnUi(w => w.QueryDocumentTabs());
+
+		[DevFlowAction("avd.document.set-tab-color", Description = "Set a document's tab color through its LayoutItem.TabColor, by content id or title; a color name or #AARRGGBB, or none to clear it; returns avd.document-tabs.query")]
+		public static string SetDocumentTabColorAction(string contentIdOrTitle, string color) => OnUi(w => w.SetDocumentTabColor(contentIdOrTitle, color));
 
 		[DevFlowAction("avd.document.set-preview", Description = "Make a document the preview tab through its LayoutItem.IsPreview, by content id or title")]
 		public static string SetDocumentPreviewAction(string contentIdOrTitle) => OnUi(w => w.SetDocumentPreview(contentIdOrTitle));

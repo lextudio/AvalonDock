@@ -183,8 +183,39 @@
 											RecognizesAccessKey="True"
 											SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}" />
 									</Border>
+									<!--  LayoutContent.TabColor: a tint on a tab that is not selected, and a stripe along the tab (on its left edge in a list on a side)  -->
+									<Border
+										x:Name="TabColorTint"
+										Background="{Binding TabColor}"
+										IsHitTestVisible="False"
+										Opacity="0.3" />
+									<Border
+										x:Name="TabColorTopStripe"
+										Height="3"
+										VerticalAlignment="Top"
+										Background="{Binding TabColor}"
+										IsHitTestVisible="False" />
+									<Border
+										x:Name="TabColorSideStripe"
+										Width="3"
+										HorizontalAlignment="Left"
+										Background="{Binding TabColor}"
+										IsHitTestVisible="False"
+										Visibility="Collapsed" />
 								</Grid>
 								<ControlTemplate.Triggers>
+									<!--  LayoutContent.TabColor  -->
+									<Trigger Property="Selector.IsSelected" Value="true">
+										<Setter TargetName="TabColorTint" Property="Visibility" Value="Collapsed" />
+									</Trigger>
+									<DataTrigger Binding="{Binding Root.Manager.DocumentTabsPlacement}" Value="Left">
+										<Setter TargetName="TabColorTopStripe" Property="Visibility" Value="Collapsed" />
+										<Setter TargetName="TabColorSideStripe" Property="Visibility" Value="Visible" />
+									</DataTrigger>
+									<DataTrigger Binding="{Binding Root.Manager.DocumentTabsPlacement}" Value="Right">
+										<Setter TargetName="TabColorTopStripe" Property="Visibility" Value="Collapsed" />
+										<Setter TargetName="TabColorSideStripe" Property="Visibility" Value="Visible" />
+									</DataTrigger>
 									<Trigger Property="Selector.IsSelected" Value="true">
 										<Setter Property="Background" Value="White" />
 										<Setter Property="Panel.ZIndex" Value="1" />

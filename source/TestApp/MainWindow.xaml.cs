@@ -2194,12 +2194,22 @@ namespace TestApp
 					while (ancestor != null && !(ancestor is LayoutDocumentPaneControl)) ancestor = VisualTreeHelper.GetParent(ancestor);
 					var pane = ancestor as LayoutDocumentPaneControl;
 					var inPane = pane == null ? default : item.TranslatePoint(default, pane);
+
+					// The marks a theme draws for LayoutContent.TabColor, by their names in the tab item's template.
+					bool MarkShown(string name) => item.Template?.FindName(name, item) is Border mark
+						&& mark.Visibility == Visibility.Visible && mark.Background != null && mark.ActualWidth > 0 && mark.ActualHeight > 0;
+					string MarkColor(string name) => (item.Template?.FindName(name, item) as Border)?.Background is SolidColorBrush fill ? fill.Color.ToString() : string.Empty;
 					return new Dictionary<string, object>
 					{
 						["title"] = tab.Model.Title,
 						["isPinned"] = tab.Model.IsPinned,
 						["isSelected"] = tab.Model.IsSelected,
 						["isBold"] = tab.FontWeight == FontWeights.Bold,
+						["tabColor"] = tab.Model.TabColor is SolidColorBrush tabColor ? tabColor.Color.ToString() : string.Empty,
+						["tabColorTint"] = MarkShown("TabColorTint"),
+						["tabColorTopStripe"] = MarkShown("TabColorTopStripe"),
+						["tabColorSideStripe"] = MarkShown("TabColorSideStripe"),
+						["tabColorDrawn"] = MarkColor("TabColorTopStripe"),
 						["closeButtonVisible"] = FindVisualDescendants<Button>(tab).Any(button => button.Name == "DocumentCloseButton" && button.Visibility == Visibility.Visible),
 						["isVisible"] = item.Visibility == Visibility.Visible,
 						["x"] = origin.X,
@@ -2246,6 +2256,21 @@ namespace TestApp
 
 			return dockManager.GetLayoutItemFromModel(document)
 				?? throw new InvalidOperationException($"'{contentIdOrTitle}' has no layout item.");
+		}
+
+		/// <summary>Sets a document's tab color through its LayoutItem, as a host's container style does; "none" clears it.</summary>
+		public string SetDocumentTabColor(string contentIdOrTitle, string color)
+		{
+			Brush brush = null;
+			if (!string.Equals(color, "none", StringComparison.OrdinalIgnoreCase))
+			{
+				brush = new SolidColorBrush((Color)ColorConverter.ConvertFromString(color));
+				brush.Freeze();
+			}
+
+			DocumentLayoutItem(contentIdOrTitle).TabColor = brush;
+			dockManager.UpdateLayout();
+			return QueryDocumentTabs();
 		}
 
 		public string ActivateDocument(string contentIdOrTitle)
