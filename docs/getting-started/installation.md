@@ -65,7 +65,7 @@ Install-Package Dirkster.AvalonDock.LibreWPF
 ### PackageReference (csproj)
 
 ```xml
-<PackageReference Include="Dirkster.AvalonDock.LibreWPF" Version="5.0.2" />
+<PackageReference Include="Dirkster.AvalonDock.LibreWPF" Version="5.0.3" />
 <!-- The packages depend on the patched net10 support packages (10.0.13). If your project uses
      LibreWPF.Sdk, set the same version to avoid NU1605 "package downgrade" errors: -->
 <PropertyGroup>
