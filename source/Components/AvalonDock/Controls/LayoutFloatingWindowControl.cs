@@ -51,6 +51,18 @@ namespace AvalonDock.Controls
 		/// <summary>Gets the drag offset of a portable caption drag (read by diagnostics).</summary>
 		internal Point PortableDragOffsetForDiagnostics => _portableDragOffset;
 
+		/// <summary>The DockingManager that stands in as this window's parent on a portable backend.</summary>
+		private DockingManager _portableUIParent;
+
+		/// <summary>
+		/// On Windows the hosted content is the root of its own HwndSource and the DockingManager is its logical
+		/// parent, so FindAncestor bindings to the DockingManager (tab headers, title templates), resource lookups
+		/// and routed events continue there. On a portable backend the content is an ordinary visual child of this
+		/// window, whose walk would end here, and a Window cannot take a logical parent: continue at the manager.
+		/// </summary>
+		/// <returns>The DockingManager on a portable backend; otherwise the base implementation's parent.</returns>
+		protected override DependencyObject GetUIParentCore() => _portableUIParent ?? base.GetUIParentCore();
+
 		/// <summary>Gets a value indicating whether a native window drag is in progress (read by diagnostics).</summary>
 		internal bool PortableNativeDraggingForDiagnostics => _portableNativeDragging;
 
@@ -640,6 +652,7 @@ namespace AvalonDock.Controls
 		{
 			CleanupPortableCaptionDrag();
 			SizeChanged -= OnSizeChanged;
+			_portableUIParent = null;
 			if (UsePortableCaptionDrag)
 				InputManager.Current.PostProcessInput -= OnPortablePostProcessInput;
 			DetachDeferredOwnershipUpdate();
@@ -834,6 +847,11 @@ namespace AvalonDock.Controls
 				// pump the WM_NCLBUTTONDOWN/WM_MOVING/WM_EXITSIZEMOVE modal-move messages the Win32
 				// caption drag relies on, and WindowChrome caption dragging is equally inert. Drive the
 				// drag engine from a managed caption drag instead (OnPortableCaptionMouseDown).
+				// See GetUIParentCore: lookups that walk up from the content now continue at the DockingManager.
+				_portableUIParent = Model?.Root?.Manager;
+				// A native window wants a title for the task switcher; the Win32 path draws its own caption only.
+				if (Title == null || Title.Length == 0)
+					SetBinding(TitleProperty, new Binding("SinglePane.SelectedContent.Title") { Source = Model });
 				AddHandler(PreviewMouseDownEvent, new MouseButtonEventHandler(OnPortableCaptionMouseDown), handledEventsToo: true);
 				AddHandler(PreviewMouseLeftButtonDownEvent, new MouseButtonEventHandler(OnPortableCaptionMouseDown), handledEventsToo: true);
 				AddHandler(MouseDownEvent, new MouseButtonEventHandler(OnPortableCaptionMouseDown), handledEventsToo: true);
