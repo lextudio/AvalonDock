@@ -478,6 +478,9 @@ namespace ToggleTestApp
 
 		private List<ToggleDockButton> FindToggleButtons()
 		{
+			// Loading a layout rebuilds the sidebars, and their buttons join the visual tree only in the next
+			// layout pass. A query dispatched before that pass would see empty sidebars, so finish it first.
+			dockManager.UpdateLayout();
 			var buttons = new List<ToggleDockButton>();
 			CollectToggleButtons(dockManager, buttons);
 			return buttons;
