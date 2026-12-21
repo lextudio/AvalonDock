@@ -871,7 +871,8 @@ The consequences seen in the CI runs of 2026-10-27:
 1. **Keep the original Windows WPF line**: upstream-shaped csprojs (`Microsoft.NET.Sdk.WindowsDesktop`,
    `$(ComponentTargetFrameworks)` multi-target, `Dirkster.AvalonDock*` package ids), the unit tests and
    the FlaUI tests. Its CI and its release are independent.
-2. **LibreWPF gets its own csprojs and its own packages**, built with `Sdk="LibreWPF.Sdk"` on every OS,
+2. **LibreWPF gets its own csprojs and its own packages**, built with `Sdk="LibreWPF.Sdk"` on every OS
+   (since 2026-12 `Sdk="OpenAvalon.Sdk"`, packages `Dirkster.AvalonDock*.OpenAvalon`; DevFlow agent `LeXtudio.DevFlow.Agent.Wpf.OpenAvalon` 0.3.2-preview.17; the earlier sections are a history),
    tested by the cross-platform DevFlow suite (Windows x64/ARM64, macOS arm64, Linux x64/ARM64).
 3. Packages that do not touch WPF types may be shared by both lines (`AvalonDock.Core`,
    `AvalonDock.Serializer.Xml`, `.Json`, `.Mvvm*`, `.DependencyInjection`: all `netstandard2.0`).

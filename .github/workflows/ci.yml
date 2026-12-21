@@ -44,11 +44,10 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v7
 
-      - name: Setup .NET 11 preview SDK
+      - name: Setup .NET 11 SDK
         uses: actions/setup-dotnet@v5
         with:
-          dotnet-version: 11.0.x
-          dotnet-quality: preview
+          dotnet-version: 11.0.101
       - name: Setup .NET 10 runtime
         uses: actions/setup-dotnet@v5
         with:

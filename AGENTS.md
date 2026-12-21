@@ -9,11 +9,11 @@ The fork keeps two independent lines (see `docs/librewpf.md`, section 11):
 | | WPF line | LibreWPF line |
 |---|---|---|
 | Projects | `source/Components/*/X.csproj`, `TestApp`, `MVVMTestApp`, `AvalonDockCodeApp`, `AutomationTest` | `*.LibreWPF.csproj`, next to the WPF twin |
-| SDK | `Microsoft.NET.Sdk.WindowsDesktop` (upstream shape, multi-target, analyzers on) | `LibreWPF.Sdk` on every OS, `LIBREWPF` and `DEVFLOW` defined by the project |
+| SDK | `Microsoft.NET.Sdk.WindowsDesktop` (upstream shape, multi-target, analyzers on) | `OpenAvalon.Sdk` on every OS, `LIBREWPF` and `DEVFLOW` defined by the project |
 | Solution | `source/AvalonDock.sln` | `source/AvalonDock.LibreWPF.sln` |
 | Tests | NUnit unit tests + FlaUI (Windows, real WPF) | DevFlow integration tests (Windows, macOS, Linux) |
 | CI / release | `ci.yml`, `release.yml` (tag `v*`, nuget.org) | `ci-librewpf.yml`, `release-librewpf.yml` (GitHub Packages, tag `librewpf-v*`) |
-| Packages | `Dirkster.AvalonDock*` | `Dirkster.AvalonDock*.LibreWPF` |
+| Packages | `Dirkster.AvalonDock*` | `Dirkster.AvalonDock*.OpenAvalon` |
 
 `AvalonDock.Core`, the serializers, MVVM and DI projects are `netstandard2.0` and shared by both lines.
 Source files are shared too: a LibreWPF project compiles the sources of its own folder, so a change to
@@ -25,7 +25,7 @@ sits behind `#if DEVFLOW`. Keep both lines building.
 
 - **WPF line:** Windows to run it; it also *compiles* on macOS/Linux (`EnableWindowsTargeting`).
 - **LibreWPF line:** any OS; needs the GitHub Packages credentials for the `openavalon-github` source.
-- **.NET SDK:** the one pinned in `global.json` (11 preview).
+- **.NET SDK:** the one pinned in `global.json` (11.0.1xx).
 
 ## Build
 

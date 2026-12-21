@@ -77,11 +77,11 @@ AvalonDock is used by [many open source and commercial projects](https://github.
 
 | Package | Description |
 |:--------|:------------|
-| `Dirkster.AvalonDock.LibreWPF` | Core LibreWPF docking library |
+| `Dirkster.AvalonDock.OpenAvalon` | Core docking library, built on OpenAvalon |
 | `Dirkster.AvalonDock.Core` | Forked core; map the five package IDs in this table to the lextudio GitHub Packages feed |
 | `Dirkster.AvalonDock.Serializer.Xml` | Forked XML layout serializer |
-| `Dirkster.AvalonDock.Themes.VS.LibreWPF` | Visual Studio theme |
-| `Dirkster.AvalonDock.Themes.VS2013.LibreWPF` | VS2013 theme (Dark, Light, Blue) |
+| `Dirkster.AvalonDock.Themes.VS.OpenAvalon` | Visual Studio theme |
+| `Dirkster.AvalonDock.Themes.VS2013.OpenAvalon` | VS2013 theme (Dark, Light, Blue) |
 
 ---
 

@@ -1,24 +1,21 @@
 # AvalonDock
 
-## LibreWPF package feed
+## OpenAvalon package feed
 
 The OpenDevelop fork publishes `Dirkster.AvalonDock.Core` and
 `Dirkster.AvalonDock.Serializer.Xml` with their upstream IDs and version so their
 assembly identities stay compatible. Consumers of the fork must therefore map
 the five AvalonDock fork IDs (`Dirkster.AvalonDock.Core`,
-`Dirkster.AvalonDock.LibreWPF`, `Dirkster.AvalonDock.Serializer.Xml`,
-`Dirkster.AvalonDock.Themes.VS.LibreWPF`, and
-`Dirkster.AvalonDock.Themes.VS2013.LibreWPF`) to
-`https://nuget.pkg.github.com/lextudio/index.json`, and map `LibreWPF.*`,
-`LibreWinForms.*`, and `ProGPU.*` to the `openavalon-github` source at
-`https://nuget.pkg.github.com/lextudio/index.json` (GitHub Packages feeds are
-owner-scoped; OpenAvalon publishes under lextudio) in `NuGet.config`;
-Use this single source key for both sets of packages because the endpoint is
-the same; declaring it twice can conflict with NuGet source mapping.
-otherwise NuGet can mix those fork packages with same-version upstream packages
-from nuget.org. `ProGPU.Scene.Native` is part of OpenAvalon's published closure
-and is covered by the `ProGPU.*` mapping.
-The LibreWPF UI packages use distinct `.LibreWPF` IDs.
+`Dirkster.AvalonDock.OpenAvalon`, `Dirkster.AvalonDock.Serializer.Xml`,
+`Dirkster.AvalonDock.Themes.VS.OpenAvalon`, and
+`Dirkster.AvalonDock.Themes.VS2013.OpenAvalon`) and `OpenAvalon.*` to the
+`openavalon-github` source at `https://nuget.pkg.github.com/lextudio/index.json`
+in `NuGet.config`; otherwise NuGet can mix those fork packages with same-version
+upstream packages from nuget.org. Use this single source key for both sets of
+packages because the endpoint is the same; declaring it twice can conflict with
+NuGet source mapping.
+The UI packages built on OpenAvalon use distinct `.OpenAvalon` IDs (`.LibreWPF`
+up to 5.0.6).
 GitHub Packages' NuGet endpoint requires an authenticated client;
 CI uses its built-in `GITHUB_TOKEN`, while OpenDevelop's local-feed synchronizer uses
 the logged-in `gh` CLI without storing a token in this repository.
@@ -415,7 +412,7 @@ Version 5.0.0 includes several breaking changes. See the full [Breaking Changes]
 
 ## Building from Source
 
-This project requires **.NET SDK 11 preview** (it builds the net10.0-windows
+This project requires **.NET SDK 11.0.101 or later** (it builds the net10.0-windows
 payload) and authenticated access to the lextudio and OpenAvalon GitHub Packages
 feeds described above. The LibreWPF fork is validated on Windows and macOS ARM64.
 
