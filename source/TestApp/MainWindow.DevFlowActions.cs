@@ -153,6 +153,9 @@ namespace TestApp
 			[DevFlowAction("avd.activate-floating", Description = "Raise a floating AvalonDock window before native input safety checks")]
 			public static string ActivateFloatingWindowAction(string contentId = null) => OnUi(w => w.ActivateFloatingWindow(contentId));
 
+			[DevFlowAction("avd.query.floating-command", Description = "Ask the content of the floating window for an unhandled command and count how often the question comes back")]
+			public static string AskFloatingContentForCommandAction() => OnUi(w => w.AskFloatingContentForCommand());
+
 			[DevFlowAction("avd.position-main-window", Description = "Move the AvalonDock test window to the primary-screen test area")]
 			public static string PositionMainWindowAction(double left = 50, double top = 40) => OnUi(w => w.PositionMainWindow(left, top));
 
