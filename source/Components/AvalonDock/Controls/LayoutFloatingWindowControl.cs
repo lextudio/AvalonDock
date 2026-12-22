@@ -451,6 +451,10 @@ namespace AvalonDock.Controls
 				_attachDrag = true;
 				Activated += OnActivated;
 			}
+			else if (PlatformHelper.IsSingleSurface)
+			{
+				BeginPortableDrag(PointToScreen(Mouse.GetPosition(this)));
+			}
 			else
 			{
 				var windowHandle = new WindowInteropHelper(this).Handle;
@@ -1124,6 +1128,19 @@ namespace AvalonDock.Controls
 			// This code is initializes the drag when content (document or toolwindow) is dragged
 			// A second chance back up plan if DragDelta is not set
 			if (DragDelta == default) DragDelta = new Point(3, 3);
+
+			if (PlatformHelper.IsSingleSurface)
+			{
+				// No system window that could be told to move itself. A screen point is a pixel of the surface here.
+				var pointer = PointToScreen(Mouse.GetPosition(this));
+				var grabbed = PointToScreen(DragDelta) - PointToScreen(default);
+				_attachDrag = false;
+				Show();
+				PlatformHelper.SetWindowPosition(this, pointer.X - grabbed.X, pointer.Y - grabbed.Y);
+				BeginPortableDrag(pointer);
+				return;
+			}
+
 			Left = mousePosition.X - DragDelta.X;                 // BugFix Issue #6
 			Top = mousePosition.Y - DragDelta.Y;
 
@@ -1471,7 +1488,13 @@ namespace AvalonDock.Controls
 			ActivateWindowForCaptionPress();
 			ActivateContentForCaptionPress();
 
-			var pointer = PointToScreen(e.GetPosition(this));
+			BeginPortableDrag(PointToScreen(e.GetPosition(this)));
+			e.Handled = true;
+		}
+
+		/// <summary>Starts to move the window with the pointer, which stays over the point it is at now.</summary>
+		private void BeginPortableDrag(Point pointer)
+		{
 			var nativeOrigin = PlatformHelper.GetWindowContentOrigin(this);
 			_portableDragOffset = new Point(pointer.X - nativeOrigin.X, pointer.Y - nativeOrigin.Y);
 			_portableLastPointer = pointer;
@@ -1482,7 +1505,6 @@ namespace AvalonDock.Controls
 			SetIsDragging(true);
 			StartPortableDragPump();
 			CaptureMouse();
-			e.Handled = true;
 		}
 
 		private static DependencyObject VisualTreeHelperGetParent(DependencyObject d)
@@ -1541,6 +1563,8 @@ namespace AvalonDock.Controls
 				!IsPhantomMouseUp())
 			{
 				_portableLastPointer = PlatformHelper.GetCursorPosition();
+				// The release can be further than the last move, above all for a finger.
+				if (PlatformHelper.IsSingleSurface) UpdatePortableDragPosition(_portableLastPointer);
 				EndPortableDrag(drop: true);
 			}
 		}
@@ -1551,6 +1575,9 @@ namespace AvalonDock.Controls
 			base.OnLostMouseCapture(e);
 			// Portable backends can lose capture as the pointer crosses native windows. The
 			// real button-up still completes the drag, while the timer keeps its position live.
+			// A single surface has no other window to cross: the system took the touch, and no button-up follows.
+			if (PlatformHelper.IsSingleSurface)
+				EndPortableDrag(drop: false);
 		}
 
 		private void EndPortableDrag(bool drop)

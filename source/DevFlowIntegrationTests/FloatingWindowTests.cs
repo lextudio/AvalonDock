@@ -132,6 +132,22 @@ namespace AvalonDock.DevFlowIntegrationTests
 				$"The floating window should be sized to its content (at least 300x300); it is {bounds.Width}x{bounds.Height}. Payload: {await client.InvokeAsync("avd.query.bounds", "floating-window")}");
 		}
 
+		/// <summary>
+		/// The hosting window remembers the focus of floated content. The floating window must not pass the content's commands on
+		/// to that element, the content itself: they would come back until the stack overflows. OpenAvalon's CommandManager sees
+		/// to it, so this needs a version with that fix.
+		/// </summary>
+		[Fact]
+		public async Task FloatingContent_CommandIsAskedOnce()
+		{
+			using var client = await TryConnectAsync();
+
+			await CreateFloatingWindowAsync(client);
+
+			using var answer = JsonDocument.Parse(await client.InvokeAsync("avd.query.floating-command"));
+			Assert.Equal(1, answer.RootElement.GetProperty("asked").GetInt32());
+		}
+
 		private async Task CreateFloatingWindowAsync(DevFlowClient client)
 		{
 			var initial = await QueryLayoutAsync(client);

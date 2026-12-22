@@ -1471,6 +1471,36 @@ namespace TestApp
 				return System.Text.Json.JsonSerializer.Serialize("Activated floating window");
 			}
 
+			/// <summary>
+			/// Focuses the content of the floating window and asks it for a command nobody handles, as a button or a
+			/// menu item does on every requery. Reports how often the question reached it: a loop is cut, not run.
+			/// </summary>
+			public string AskFloatingContentForCommand()
+			{
+				var floating = dockManager.FloatingWindows.LastOrDefault(fw => fw.IsLoaded && fw.IsVisible)
+					?? throw new InvalidOperationException("No floating window.");
+				var content = floating.Model.Descendents().OfType<LayoutContent>().Select(c => c.Content).OfType<FrameworkElement>().First();
+				content.Focusable = true;
+				FocusManager.SetFocusedElement(FocusManager.GetFocusScope(content), content);
+
+				var asked = 0;
+				CanExecuteRoutedEventHandler count = (_, e) =>
+				{
+					if (++asked > 20) e.Handled = true;
+				};
+				CommandManager.AddPreviewCanExecuteHandler(content, count);
+				try
+				{
+					ApplicationCommands.Find.CanExecute(null, content);
+				}
+				finally
+				{
+					CommandManager.RemovePreviewCanExecuteHandler(content, count);
+				}
+
+				return System.Text.Json.JsonSerializer.Serialize(new Dictionary<string, object> { ["asked"] = asked });
+			}
+
 			public string PositionMainWindow(double left = 50, double top = 40)
 			{
 				if (WindowState == WindowState.Minimized)

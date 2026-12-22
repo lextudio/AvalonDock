@@ -4,6 +4,6 @@
     "rollForward": "latestFeature"
   },
   "msbuild-sdks": {
-    "OpenAvalon.Sdk": "12.0.0-preview.188"
+    "OpenAvalon.Sdk": "12.0.0-preview.205"
   }
 }
