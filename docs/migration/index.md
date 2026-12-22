@@ -49,11 +49,11 @@ Read through this entire guide before starting your migration. Some changes inte
 ### After (v5.0.0)
 
 ```xml
-<PackageReference Include="Dirkster.AvalonDock.OpenAvalon" Version="5.0.7" />
-<PackageReference Include="Dirkster.AvalonDock.Themes.VS2013.OpenAvalon" Version="5.0.7" />
+<PackageReference Include="Dirkster.AvalonDock.OpenAvalon" Version="5.0.8" />
+<PackageReference Include="Dirkster.AvalonDock.Themes.VS2013.OpenAvalon" Version="5.0.8" />
 
 <!-- NEW: Serializers are now separate packages -->
-<PackageReference Include="Dirkster.AvalonDock.Serializer.Xml" Version="5.0.7" />
+<PackageReference Include="Dirkster.AvalonDock.Serializer.Xml" Version="5.0.8" />
 
 ```
 

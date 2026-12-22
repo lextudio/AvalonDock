@@ -60,7 +60,7 @@ Install-Package Dirkster.AvalonDock.OpenAvalon
 ### PackageReference (csproj)
 
 ```xml
-<PackageReference Include="Dirkster.AvalonDock.OpenAvalon" Version="5.0.7" />
+<PackageReference Include="Dirkster.AvalonDock.OpenAvalon" Version="5.0.8" />
 ```
 
 ---
