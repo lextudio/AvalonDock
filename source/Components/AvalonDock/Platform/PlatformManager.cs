@@ -36,7 +36,8 @@ namespace AvalonDock.Platform
 #if LIBREWPF
 		if (RuntimeInformation.IsOSPlatform(OSPlatform.OSX))
 			return new MacOSNativeWindowService();
-		if (RuntimeInformation.IsOSPlatform(OSPlatform.Linux))
+		// The browser, Android and iOS have no Win32 either: the Linux services fall back to the WPF input stack there.
+		if (!RuntimeInformation.IsOSPlatform(OSPlatform.Windows))
 			return new LinuxNativeWindowService();
 #endif
 		return new WindowsNativeWindowService();
@@ -47,7 +48,8 @@ namespace AvalonDock.Platform
 #if LIBREWPF
 		if (RuntimeInformation.IsOSPlatform(OSPlatform.OSX))
 			return new MacOSCursorService();
-		if (RuntimeInformation.IsOSPlatform(OSPlatform.Linux))
+		// The browser, Android and iOS have no Win32 either: the Linux services fall back to the WPF input stack there.
+		if (!RuntimeInformation.IsOSPlatform(OSPlatform.Windows))
 			return new LinuxCursorService();
 #endif
 		return new WindowsCursorService();
@@ -58,7 +60,8 @@ namespace AvalonDock.Platform
 #if LIBREWPF
 		if (RuntimeInformation.IsOSPlatform(OSPlatform.OSX))
 			return new MacOSDpiService();
-		if (RuntimeInformation.IsOSPlatform(OSPlatform.Linux))
+		// The browser, Android and iOS have no Win32 either: the Linux services fall back to the WPF input stack there.
+		if (!RuntimeInformation.IsOSPlatform(OSPlatform.Windows))
 			return new LinuxDpiService();
 #endif
 		return new WindowsDpiService();

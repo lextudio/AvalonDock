@@ -55,6 +55,11 @@ namespace AvalonDock.Controls
 		/// </summary>
 		public void Attach()
 		{
+#if LIBREWPF
+			// There are no Win32 hooks, and no native child windows whose focus they would report, on another system.
+			if (!OperatingSystem.IsWindows())
+				return;
+#endif
 			_hookProc = new Win32Helper.HookProc(this.HookProc);
 			_windowHook = Win32Helper.SetWindowsHookEx(
 				Win32Helper.HookType.WH_CBT,
@@ -68,6 +73,10 @@ namespace AvalonDock.Controls
 		/// </summary>
 		public void Detach()
 		{
+#if LIBREWPF
+			if (!OperatingSystem.IsWindows())
+				return;
+#endif
 			Win32Helper.UnhookWindowsHookEx(_windowHook);
 		}
 

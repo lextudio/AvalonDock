@@ -65,6 +65,34 @@ namespace AvalonDock.Controls
 		/// coincides with the DockingManager or bleeds over other chrome such as the main menu.</summary>
 		internal static bool DebugBorderEnabled { get; set; }
 		private System.Windows.Shapes.Rectangle _debugBorder;
+		private double _surfaceScale = 1;
+
+		/// <summary>
+		/// Gets or sets how many units of the screen areas make one unit of this window: 1, except where the window below is
+		/// measured in the pixels of a single surface (<see cref="PlatformHelper.GetSurfaceScale"/>). The canvas then
+		/// works in those pixels too, and the drop targets are scaled up to their normal size.
+		/// </summary>
+		internal double SurfaceScale
+		{
+			get => _surfaceScale;
+			set
+			{
+				_surfaceScale = value;
+				ApplySurfaceScale();
+			}
+		}
+
+		private void ApplySurfaceScale()
+		{
+			if (_mainCanvasPanel == null || (_surfaceScale == 1 && _mainCanvasPanel.LayoutTransform.Value.IsIdentity))
+				return;
+			_mainCanvasPanel.LayoutTransform = new ScaleTransform(1 / _surfaceScale, 1 / _surfaceScale);
+			foreach (var targets in new[] { _gridDockingManagerDropTargets, _gridAnchorablePaneDropTargets, _gridDocumentPaneDropTargets, _gridDocumentPaneFullDropTargets })
+			{
+				if (targets != null)
+					targets.LayoutTransform = new ScaleTransform(_surfaceScale, _surfaceScale);
+			}
+		}
 
 		/// <summary>
 		/// Initializes static members of the <see cref="OverlayWindow"/> class.
@@ -165,6 +193,7 @@ namespace AvalonDock.Controls
 			_gridAnchorablePaneDropTargets = GetTemplateChild("PART_AnchorablePaneDropTargets") as Grid;
 			_gridDocumentPaneDropTargets = GetTemplateChild("PART_DocumentPaneDropTargets") as Grid;
 			_gridDocumentPaneFullDropTargets = GetTemplateChild("PART_DocumentPaneFullDropTargets") as Grid;
+			ApplySurfaceScale();
 
 			_gridDockingManagerDropTargets.Visibility = System.Windows.Visibility.Hidden;
 			_gridAnchorablePaneDropTargets.Visibility = System.Windows.Visibility.Hidden;
@@ -868,8 +897,8 @@ namespace AvalonDock.Controls
 				return;
 			Canvas.SetLeft(areaElement, area.DetectionRect.Left - Left);
 			Canvas.SetTop(areaElement, area.DetectionRect.Top - Top);
-			areaElement.Width = area.DetectionRect.Width;
-			areaElement.Height = area.DetectionRect.Height;
+			areaElement.Width = area.DetectionRect.Width / _surfaceScale;
+			areaElement.Height = area.DetectionRect.Height / _surfaceScale;
 			areaElement.Visibility = System.Windows.Visibility.Visible;
 		}
 
@@ -937,7 +966,7 @@ namespace AvalonDock.Controls
 			if (screenArea.IsEmpty)
 				return Rect.Empty;
 
-			var overlayBounds = new Rect(Left, Top, ActualWidth, ActualHeight);
+			var overlayBounds = new Rect(Left, Top, ActualWidth * _surfaceScale, ActualHeight * _surfaceScale);
 			screenArea.Intersect(overlayBounds);
 			return screenArea;
 		}
