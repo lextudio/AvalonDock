@@ -116,10 +116,13 @@ namespace AvalonDock.Controls
 			var bottomRight = element.PointToScreenDPI(localBounds.BottomRight);
 			var bounds = new Rect(topLeft, bottomRight);
 			var window = Window.GetWindow(element);
+			// The areas are compared with those of the window below the overlay, in its units.
+			var scale = (window as OverlayWindow)?.SurfaceScale ?? 1;
+			bounds.Scale(scale, scale);
 			if (window is { ActualWidth: > 0, ActualHeight: > 0 })
 			{
 				var windowBounds = window is OverlayWindow
-					? new Rect(window.Left, window.Top, window.ActualWidth, window.ActualHeight)
+					? new Rect(window.Left, window.Top, window.ActualWidth * scale, window.ActualHeight * scale)
 					: new Rect(
 						window.PointToScreenDPI(new Point()),
 						window.PointToScreenDPI(new Point(window.ActualWidth, window.ActualHeight)));

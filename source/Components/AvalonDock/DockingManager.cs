@@ -3584,8 +3584,9 @@ namespace AvalonDock
 				$"bottom={rectWindow.Top + rectWindow.Height}");
 			_overlayWindow.Left = rectWindow.Left;
 			_overlayWindow.Top = rectWindow.Top;
-			_overlayWindow.Width = rectWindow.Width;
-			_overlayWindow.Height = rectWindow.Height;
+			_overlayWindow.SurfaceScale = Platform.PlatformHelper.GetSurfaceScale(Window.GetWindow(this));
+			_overlayWindow.Width = rectWindow.Width / _overlayWindow.SurfaceScale;
+			_overlayWindow.Height = rectWindow.Height / _overlayWindow.SurfaceScale;
 			System.Console.Error.WriteLine(
 				$"[OVL-TRACE] CreateOverlayWindow set overlay Left/Top/Width/Height = " +
 				$"{_overlayWindow.Left}/{_overlayWindow.Top}/{_overlayWindow.Width}/{_overlayWindow.Height}");

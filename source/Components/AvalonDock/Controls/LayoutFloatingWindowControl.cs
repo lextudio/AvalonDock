@@ -966,7 +966,9 @@ namespace AvalonDock.Controls
 			// A DockingManager that is not hosted in a WPF Window - inside a WindowsFormsHost, for example -
 			// never gets a hosting window to wait for, so the floating window is shown right away.
 			var hostWindow = Window.GetWindow(manager);
-			if (hostWindow == null || hostWindow.IsWindowHandleCreated())
+			// Once the manager is loaded there is nothing to wait for either: a window drawn on the single surface
+			// of a browser page or a phone never gets a handle.
+			if (hostWindow == null || hostWindow.IsWindowHandleCreated() || manager.IsLoaded)
 			{
 				Show();
 				return;
@@ -1237,6 +1239,10 @@ namespace AvalonDock.Controls
 		/// </remarks>
 		private void StartPortableDragPump()
 		{
+			// A single surface sees every move and release of the pointer, and between two of them its position is only known
+			// relative to the window that has moved since.
+			if (PlatformHelper.IsSingleSurface)
+				return;
 			_portableDragPump ??= new System.Threading.Timer(
 				OnPortableDragPumpElapsed,
 				null,
@@ -1495,7 +1501,7 @@ namespace AvalonDock.Controls
 
 			// This is the path that actually runs on every portable backend, so it - not the
 			// pump - is what keeps the window under the pointer while moves are being routed.
-			UpdatePortableDragPosition(GetPortableDragPointer());
+			UpdatePortableDragPosition(PlatformHelper.IsSingleSurface ? PointToScreen(e.GetPosition(this)) : GetPortableDragPointer());
 		}
 
 		/// <summary>
