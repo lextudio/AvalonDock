@@ -13,6 +13,7 @@ namespace AvalonDock.Controls
 	public class AnchorablePaneTitle : Control
 	{
 		private bool _isMouseDown = false;
+		private Point _mouseDownPoint;
 
 		/// <summary>
 		/// Initializes static members of the <see cref="AnchorablePaneTitle"/> class.
@@ -108,6 +109,7 @@ namespace AvalonDock.Controls
 				{
 					var paneModel = pane.Model as LayoutAnchorablePane;
 					var manager = paneModel.Root.Manager;
+					manager.TearOffPoint = _mouseDownPoint;
 					manager.StartDraggingFloatingWindowForPane(paneModel);
 				}
 				else
@@ -115,7 +117,11 @@ namespace AvalonDock.Controls
 					// Start dragging a LayoutAnchorable control that docked/reduced into a SidePanel and
 					// 1) made visible by clicking on to its name in AutoHide mode
 					// 2) user drags the top title bar of the LayoutAnchorable control to drag it out of its current docking position
-					Model?.Root?.Manager?.StartDraggingFloatingWindowForContent(Model);
+					if (Model?.Root?.Manager is { } manager)
+					{
+						manager.TearOffPoint = _mouseDownPoint;
+						manager.StartDraggingFloatingWindowForContent(Model);
+					}
 				}
 			}
 
@@ -143,6 +149,7 @@ namespace AvalonDock.Controls
 			else
 			{
 				_isMouseDown = true; // normal drag
+				_mouseDownPoint = e.GetPosition(this);
 			}
 		}
 

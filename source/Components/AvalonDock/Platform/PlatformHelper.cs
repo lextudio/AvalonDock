@@ -32,7 +32,7 @@ namespace AvalonDock.Platform
 		internal static bool UsesLogicalScreenCoordinates(System.Windows.Media.Visual visual)
 		{
 #if LIBREWPF
-			// On a single surface, screen points are its pixels.
+			// On a single surface, screen points are its pixels and windows are placed in device-independent units, as on Windows.
 			return visual != null && !IsSingleSurface && !System.Runtime.InteropServices.RuntimeInformation.IsOSPlatform(System.Runtime.InteropServices.OSPlatform.Windows);
 #else
 			return false;
@@ -49,25 +49,6 @@ namespace AvalonDock.Platform
 #else
 			=> false;
 #endif
-
-		/// <summary>
-		/// The device scale a browser page or a phone applies inside <paramref name="window"/>. The window that fills such a
-		/// surface is measured in pixels and scales the root of its template, so screen areas inside it are pixels, while the
-		/// size of a window over it is in device-independent units.
-		/// </summary>
-		/// <param name="window">The window that hosts the element.</param>
-		/// <returns>The scale; 1 where every window has a system window of its own.</returns>
-		internal static double GetSurfaceScale(Window window)
-		{
-#if LIBREWPF
-			if (IsSingleSurface &&
-				window != null && System.Windows.Media.VisualTreeHelper.GetChildrenCount(window) > 0 &&
-				System.Windows.Media.VisualTreeHelper.GetChild(window, 0) is FrameworkElement { LayoutTransform: { } transform } &&
-				transform.Value.M11 > 0)
-				return transform.Value.M11;
-#endif
-			return 1;
-		}
 
 		private sealed class NativeWindowHandle
 		{

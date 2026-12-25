@@ -143,6 +143,11 @@ namespace AvalonDock.Controls
 		internal Point DragDelta { get; set; }
 
 		/// <summary>
+		/// Gets or sets where the title bar was pressed that this window was torn off by; null when it was torn off by a tab.
+		/// </summary>
+		internal Point? TearOffPoint { get; set; }
+
+		/// <summary>
 		/// Gets the model.
 		/// </summary>
 		public abstract ILayoutElement Model { get; }
@@ -1131,12 +1136,12 @@ namespace AvalonDock.Controls
 
 			if (PlatformHelper.IsSingleSurface)
 			{
-				// No system window that could be told to move itself. A screen point is a pixel of the surface here.
+				// No system window that could be told to move itself.
+				var grabbed = GetTearOffPoint();
 				var pointer = PointToScreen(Mouse.GetPosition(this));
-				var grabbed = PointToScreen(DragDelta) - PointToScreen(default);
 				_attachDrag = false;
 				Show();
-				PlatformHelper.SetWindowPosition(this, pointer.X - grabbed.X, pointer.Y - grabbed.Y);
+				PlatformHelper.SetWindowPosition(this, mousePosition.X - grabbed.X, mousePosition.Y - grabbed.Y);
 				BeginPortableDrag(pointer);
 				return;
 			}
@@ -1159,6 +1164,20 @@ namespace AvalonDock.Controls
 			Show();
 			var lParam = new IntPtr(((int)mousePosition.X & 0xFFFF) | ((int)mousePosition.Y << 16));
 			Win32Helper.SendMessage(windowHandle, Win32Helper.WM_NCLBUTTONDOWN, new IntPtr(Win32Helper.HT_CAPTION), lParam);
+		}
+
+		/// <summary>
+		/// The point of the window to put under the pointer: in the caption, clear of the border that resizes the window.
+		/// The next drag often starts where this one ends, above all with a finger.
+		/// </summary>
+		private Point GetTearOffPoint()
+		{
+			// The pointer keeps clear of the edges by a finger's inaccuracy.
+			const double Edge = 8;
+			var point = TearOffPoint ?? new Point(40, _portableCaptionHeight / 2);
+			return new Point(
+				Math.Max(Edge, Math.Min(point.X, ActualWidth - Edge)),
+				Math.Max(Edge, Math.Min(point.Y, _portableCaptionHeight - Edge)));
 		}
 
 		private void UpdatePositionAndSizeOfPanes()
@@ -1410,7 +1429,10 @@ namespace AvalonDock.Controls
 			_portableLastPointer = pointer;
 			var requestedLeft = pointer.X - _portableDragOffset.X;
 			var requestedTop = pointer.Y - _portableDragOffset.Y;
-			PlatformHelper.SetWindowPosition(this, requestedLeft, requestedTop);
+			var position = new Point(requestedLeft, requestedTop);
+			// On a single surface the pointer is in its pixels, and a window is placed in device-independent units.
+			if (PlatformHelper.IsSingleSurface) position = this.TransformToDeviceDPI(position);
+			PlatformHelper.SetWindowPosition(this, position.X, position.Y);
 			_dragService?.UpdateMouseLocation(pointer);
 		}
 
@@ -1495,7 +1517,9 @@ namespace AvalonDock.Controls
 		/// <summary>Starts to move the window with the pointer, which stays over the point it is at now.</summary>
 		private void BeginPortableDrag(Point pointer)
 		{
-			var nativeOrigin = PlatformHelper.GetWindowContentOrigin(this);
+			var nativeOrigin = PlatformHelper.IsSingleSurface
+				? this.TransformFromDeviceDPI(new Point(Left, Top))
+				: PlatformHelper.GetWindowContentOrigin(this);
 			_portableDragOffset = new Point(pointer.X - nativeOrigin.X, pointer.Y - nativeOrigin.Y);
 			_portableLastPointer = pointer;
 			_portableDragging = true;
@@ -1562,9 +1586,8 @@ namespace AvalonDock.Controls
 				mouseButtonEvent.ChangedButton == MouseButton.Left &&
 				!IsPhantomMouseUp())
 			{
-				_portableLastPointer = PlatformHelper.GetCursorPosition();
-				// The release can be further than the last move, above all for a finger.
-				if (PlatformHelper.IsSingleSurface) UpdatePortableDragPosition(_portableLastPointer);
+				// On a single surface WPF knows the pointer relative to this window, which has moved since: the last move is right.
+				if (!PlatformHelper.IsSingleSurface) _portableLastPointer = PlatformHelper.GetCursorPosition();
 				EndPortableDrag(drop: true);
 			}
 		}

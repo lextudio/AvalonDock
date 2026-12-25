@@ -2638,6 +2638,7 @@ namespace AvalonDock
 		/// <param name="startDrag">if set to <c>true</c>, dragging starts immediately after the window is created.</param>
 		internal virtual void StartDraggingFloatingWindowForContent(LayoutContent contentModel, bool startDrag = true)
 		{
+			var tearOffPoint = TakeTearOffPoint();
 			// Ensure window can float only if corresponding property is set accordingly
 			if (contentModel == null) return;
 			if (!AllowFloatingWindows) return;
@@ -2672,6 +2673,7 @@ namespace AvalonDock
 			if (fwc == null)
 			{
 				fwc = CreateFloatingWindow(contentModel, false);
+				if (fwc != null) fwc.TearOffPoint = tearOffPoint;
 
 				LayoutFloatingWindowControlCreated?.Invoke(this, new LayoutFloatingWindowControlCreatedEventArgs(fwc));
 			}
@@ -2695,12 +2697,25 @@ namespace AvalonDock
 		}
 
 		/// <summary>
+		/// Gets or sets where the title bar was pressed that the next drag tears off; the new window is put under the pointer there.
+		/// </summary>
+		internal Point? TearOffPoint { get; set; }
+
+		private Point? TakeTearOffPoint()
+		{
+			var point = TearOffPoint;
+			TearOffPoint = null;
+			return point;
+		}
+
+		/// <summary>
 		/// Executes when the user starts to drag a docked <see cref="LayoutAnchorable"/> (tool window)
 		/// by dragging its title bar (top header of a tool window).
 		/// </summary>
 		/// <param name="paneModel">The pane to float.</param>
 		internal virtual void StartDraggingFloatingWindowForPane(LayoutAnchorablePane paneModel)
 		{
+			var tearOffPoint = TakeTearOffPoint();
 			if (!AllowFloatingWindows) return;
 
 			var firstContent = paneModel.Children.FirstOrDefault();
@@ -2719,6 +2734,7 @@ namespace AvalonDock
 
 			var fwc = CreateFloatingWindowForLayoutAnchorableWithoutParent(paneModel, false);
 			if (fwc == null) return;
+			fwc.TearOffPoint = tearOffPoint;
 
 			LayoutFloatingWindowControlCreated?.Invoke(this, new LayoutFloatingWindowControlCreatedEventArgs(fwc));
 
@@ -3584,9 +3600,8 @@ namespace AvalonDock
 				$"bottom={rectWindow.Top + rectWindow.Height}");
 			_overlayWindow.Left = rectWindow.Left;
 			_overlayWindow.Top = rectWindow.Top;
-			_overlayWindow.SurfaceScale = Platform.PlatformHelper.GetSurfaceScale(Window.GetWindow(this));
-			_overlayWindow.Width = rectWindow.Width / _overlayWindow.SurfaceScale;
-			_overlayWindow.Height = rectWindow.Height / _overlayWindow.SurfaceScale;
+			_overlayWindow.Width = rectWindow.Width;
+			_overlayWindow.Height = rectWindow.Height;
 			System.Console.Error.WriteLine(
 				$"[OVL-TRACE] CreateOverlayWindow set overlay Left/Top/Width/Height = " +
 				$"{_overlayWindow.Left}/{_overlayWindow.Top}/{_overlayWindow.Width}/{_overlayWindow.Height}");
