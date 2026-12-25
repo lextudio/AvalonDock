@@ -1,0 +1,80 @@
+# lextudio's fork only: every push to its branch "opendevelop" publishes the packages OpenDevelop uses to
+# lextudio's GitHub Packages. Upstream's own release (tag v*, nuget.org) is release.yml.
+#
+# The branch is upstream's master plus what upstream does not have yet. Every run has a version of its own,
+# <upstream's next version>-opendevelop.<run number>, so a published version never changes and never takes the
+# number of an upstream release. OpenDevelop pins one in Directory.Packages.props once the CI of the commit passed.
+name: Publish to GitHub Packages
+
+on:
+  push:
+    branches: [opendevelop]
+    paths-ignore:
+      - 'source/AutomationTest/**'
+      - 'source/DevFlowIntegrationTests/**'
+      - 'docs/**'
+      - '**/*.md'
+  # On another branch this packs without publishing.
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+
+env:
+  # OpenAvalon.* restores from lextudio's feed (NuGet.config), which needs a token even for public packages.
+  NuGetPackageSourceCredentials_openavalon: Username=${{ github.actor }};Password=${{ secrets.GITHUB_TOKEN }};ValidAuthenticationTypes=Basic
+
+jobs:
+  publish:
+    if: github.repository == 'lextudio/AvalonDock'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 10.0.x
+
+      # OpenAvalon.Sdk in global.json must not be newer than the one OpenDevelop pins.
+      - name: Pack
+        shell: pwsh
+        run: |
+          $projects = @(
+            'AvalonDock.Core/AvalonDock.Core.csproj'
+            'AvalonDock.Serializer.Xml/AvalonDock.Serializer.Xml.csproj'
+            'AvalonDock/AvalonDock.LibreWPF.csproj'
+            'AvalonDock.Themes.VS/AvalonDock.Themes.VS.LibreWPF.csproj'
+            'AvalonDock.Themes.VS2013/AvalonDock.Themes.VS2013.LibreWPF.csproj'
+          )
+          foreach ($project in $projects) {
+            dotnet pack "source/Components/$project" -c Release -o nupkg `
+              "-p:VersionSuffix=opendevelop.$env:GITHUB_RUN_NUMBER" `
+              "-p:RepositoryUrl=https://github.com/$env:GITHUB_REPOSITORY" "-p:RepositoryCommit=$env:GITHUB_SHA" `
+              -p:IncludeSymbols=true -p:SymbolPackageFormat=snupkg
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }
+          foreach ($extension in 'nupkg', 'snupkg') {
+            $files = @(Get-ChildItem nupkg -Filter "*-opendevelop.$env:GITHUB_RUN_NUMBER.$extension")
+            $files | ForEach-Object Name
+            if ($files.Count -ne $projects.Count) { throw "Expected $($projects.Count) .$extension files, found $($files.Count)." }
+          }
+
+      # GitHub Packages keeps no symbol packages; they are here for debugging and for a release on nuget.org.
+      - uses: actions/upload-artifact@v7
+        with:
+          name: packages
+          path: nupkg/*
+          retention-days: 30
+
+      - name: Publish
+        if: github.ref == 'refs/heads/opendevelop'
+        shell: pwsh
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          foreach ($package in Get-ChildItem nupkg -Filter *.nupkg) {
+            dotnet nuget push $package.FullName --api-key $env:GITHUB_TOKEN --source https://nuget.pkg.github.com/lextudio/index.json --no-symbols
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }
