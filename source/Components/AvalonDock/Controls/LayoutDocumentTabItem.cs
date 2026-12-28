@@ -103,6 +103,7 @@ namespace AvalonDock.Controls
 			_allowDrag = false;
 			if (Model != null)
 			{
+				FocusElementManager.PressSelectedTab(Model, e);
 				Model.IsActive = true;
 			}
 

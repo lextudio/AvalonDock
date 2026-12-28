@@ -110,6 +110,7 @@ namespace AvalonDock.Controls
 		protected override void OnMouseLeftButtonDown(System.Windows.Input.MouseButtonEventArgs e)
 		{
 			base.OnMouseLeftButtonDown(e);
+			if (Model != null) FocusElementManager.PressSelectedTab(Model, e);
 
 			// Start a drag & drop action for a LayoutAnchorable
 			var anchorAble = this.Model as LayoutAnchorable;

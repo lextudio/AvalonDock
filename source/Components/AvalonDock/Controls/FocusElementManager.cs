@@ -122,7 +122,8 @@ namespace AvalonDock.Controls
 		/// Sets the set Focus On Last Element.
 		/// </summary>
 		/// <param name="model">The model.</param>
-		internal static void SetFocusOnLastElement(ILayoutElement model)
+		/// <returns>true when the element that had the focus last has it again.</returns>
+		internal static bool SetFocusOnLastElement(ILayoutElement model)
 		{
 			bool focused = false;
 			IInputElement objectToFocus;
@@ -139,6 +140,26 @@ namespace AvalonDock.Controls
 			{
 				_lastFocusedElement = new WeakReference(model);
 			}
+
+			return focused;
+		}
+
+		/// <summary>
+		/// Activates the content of a tab that is pressed. When the tab is selected already the press ends here: the
+		/// <see cref="System.Windows.Controls.TabItem"/> around it would give the keyboard to the frame of the content,
+		/// where typed text is lost.
+		/// </summary>
+		/// <param name="model">The content of the tab.</param>
+		/// <param name="e">The press of the mouse button.</param>
+		internal static void PressSelectedTab(LayoutContent model, MouseButtonEventArgs e)
+		{
+			if (!model.IsSelected) return;
+			// Activation sets the focus itself; from elsewhere, such as a tool bar, a press on the active tab brings it back.
+			if (!model.IsActive)
+				model.IsActive = true;
+			else if (!SetFocusOnLastElement(model))
+				return; // nothing to go back to: the TabItem finds the first element
+			e.Handled = true;
 		}
 
 		private static void Current_Exit(object sender, ExitEventArgs e)
