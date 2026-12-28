@@ -1585,11 +1585,18 @@ namespace AvalonDock.Controls
 					// One press gets here by each of the events this method handles.
 				}
 				else if (FocusElementManager.IsToggleFloatingPress(e))
+				{
 					ToggleFloating();
+				}
 				else if (WindowState == WindowState.Maximized)
+				{
 					ChangeMaximized(this, false);
+				}
 				else if (ResizeMode == ResizeMode.CanResize || ResizeMode == ResizeMode.CanResizeWithGrip)
+				{
 					ChangeMaximized(this, true);
+				}
+
 				_captionDoubleClickTimestamp = e.Timestamp;
 				e.Handled = true;
 				return;
