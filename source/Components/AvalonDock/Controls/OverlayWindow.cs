@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Linq;
@@ -229,6 +230,16 @@ namespace AvalonDock.Controls
 			Canvas.SetTop(_debugBorder, inset);
 			_debugBorder.Width = System.Math.Max(0d, ActualWidth - inset * 2d);
 			_debugBorder.Height = System.Math.Max(0d, ActualHeight - inset * 2d);
+		}
+
+		/// <summary>Gets a value indicating whether this window was closed, by its owner or by the system, and cannot be shown again.</summary>
+		internal bool IsClosed { get; private set; }
+
+		/// <inheritdoc/>
+		protected override void OnClosed(EventArgs e)
+		{
+			IsClosed = true;
+			base.OnClosed(e);
 		}
 
 		/// <inheritdoc/>

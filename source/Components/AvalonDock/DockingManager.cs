@@ -3578,7 +3578,7 @@ namespace AvalonDock
 
 		private void CreateOverlayWindow(LayoutFloatingWindowControl draggingWindow = null)
 		{
-			if (_overlayWindow == null)
+			if (_overlayWindow == null || _overlayWindow.IsClosed)
 			{
 				_overlayWindow = new OverlayWindow(this);
 			}
