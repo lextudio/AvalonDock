@@ -1167,6 +1167,8 @@ namespace AvalonDock.Controls
 			{
 				_isPlacedForDrag = false;
 				OnPortableNativeLocationChanged(this, EventArgs.Empty);
+				// The window manager may not have placed the window yet, so its own place says nothing about the grip.
+				_portableDragOffset = DragDelta;
 			}
 
 			_attachDrag = false;
@@ -1459,10 +1461,21 @@ namespace AvalonDock.Controls
 		{
 			base.OnGotKeyboardFocus(e);
 
-			// Wayland only: the compositor gives a window that is torn off the keyboard before anything in it was focused,
+			// Wayland and X11: the desktop gives a window that is torn off the keyboard before anything in it was focused,
 			// and keys pressed then would be lost.
-			if (ReferenceEquals(e.NewFocus, this) && PlatformHelper.IsNativeWayland(this))
+			if (ReferenceEquals(e.NewFocus, this) && (PlatformHelper.IsNativeWayland(this) || PlatformHelper.IsX11(this)))
 				Dispatcher.BeginInvoke(DispatcherPriority.Input, new Action(FocusContent));
+		}
+
+		private void FocusContentAfterDrag()
+		{
+			// Not every window manager gives a window that appears during a drag the keyboard: Mutter does not.
+			ActivateWindowForCaptionPress();
+			if (IsKeyboardFocusWithin) return;
+			var content = Model?.Descendents().OfType<LayoutContent>().FirstOrDefault(c => c.IsSelected);
+			if (content == null) return;
+			content.IsActive = true;
+			if (!IsKeyboardFocusWithin) FocusElementManager.SetFocusOnLastElement(content);
 		}
 
 		private void FocusContent()
@@ -1658,6 +1671,10 @@ namespace AvalonDock.Controls
 			SetIsDragging(false);
 			if (dropHandled)
 				Dispatcher.BeginInvoke(DispatcherPriority.ContextIdle, new Action(() => InternalClose()));
+			else if (drop && PlatformHelper.IsX11(this))
+				// X11 only: the button comes up in the window it went down in, whose content below the pointer takes WPF's
+				// focus, while the window manager has given the keyboard to this one.
+				Dispatcher.BeginInvoke(DispatcherPriority.Input, new Action(FocusContentAfterDrag));
 		}
 
 		private void CleanupPortableCaptionDrag()
