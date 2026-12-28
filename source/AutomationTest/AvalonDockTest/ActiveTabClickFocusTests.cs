@@ -1,4 +1,5 @@
 using System.Linq;
+using System.Reflection;
 using System.Threading;
 using System.Windows;
 using System.Windows.Controls;
@@ -58,6 +59,8 @@ namespace AvalonDockTest
 				// The source of a raised event is the tab, so the TabItem does not take the focus as it does for a real
 				// press. That the press ends at the tab is what keeps it away from the TabItem.
 				Assert.That(Press(tab), Is.True);
+				Assert.That(typeof(LayoutAnchorableTabItem).GetField("_draggingItem", BindingFlags.Static | BindingFlags.NonPublic).GetValue(null), Is.Null,
+					"The next press elsewhere would tear the tab out.");
 				Settle(window);
 				Assert.That(Keyboard.FocusedElement, Is.SameAs(textBox));
 
