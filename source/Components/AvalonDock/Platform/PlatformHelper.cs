@@ -50,6 +50,31 @@ namespace AvalonDock.Platform
 			=> false;
 #endif
 
+		/// <summary>
+		/// Gets a value indicating whether the window is a surface of a Wayland compositor. X11, also through Xwayland, is not:
+		/// there a window can be raised and placed, and what is done for Wayland only must not happen.
+		/// </summary>
+		/// <param name="window">A window that is shown.</param>
+		/// <returns><c>true</c> on native Wayland.</returns>
+		internal static bool IsNativeWayland(Window window)
+#if LIBREWPF
+			=> OperatingSystem.IsLinux() && System.Windows.Media.ProGPU.ProGpuWpfDiagnostics.TryGetWindowHost(window, out var host) &&
+				host?.SilkWindow?.Native?.Wayland != null;
+#else
+			=> false;
+#endif
+
+		/// <summary>Gets a value indicating whether the window belongs to an X server, also through Xwayland.</summary>
+		/// <param name="window">A window that is shown.</param>
+		/// <returns><c>true</c> on X11.</returns>
+		internal static bool IsX11(Window window)
+#if LIBREWPF
+			=> OperatingSystem.IsLinux() && System.Windows.Media.ProGPU.ProGpuWpfDiagnostics.TryGetWindowHost(window, out var host) &&
+				host?.SilkWindow?.Native?.X11 != null;
+#else
+			=> false;
+#endif
+
 		private sealed class NativeWindowHandle
 		{
 			internal NativeWindowHandle(IntPtr value) => Value = value;

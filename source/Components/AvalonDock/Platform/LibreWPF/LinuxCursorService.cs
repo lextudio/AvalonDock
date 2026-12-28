@@ -29,8 +29,8 @@ namespace AvalonDock.Platform
 		/// jitters and fights the cursor. XQueryPointer reports the pointer in root (screen) space,
 		/// independent of any window, so it stays correct no matter what the dragged window is doing.
 		/// </para>
-		/// Works on X11 and on Wayland via XWayland; returns false when no X display is reachable
-		/// (native Wayland), in which case callers fall back to the managed projection.
+		/// For X11 only, see <see cref="IsNativeWayland"/>; returns false when no X display is reachable
+		/// as well, in which case callers fall back to the managed projection.
 		/// </summary>
 		private static class X11
 		{
@@ -109,11 +109,17 @@ namespace AvalonDock.Platform
 			}
 		}
 
+		/// <summary>
+		/// Gets a value indicating whether the windows are Wayland surfaces. Xwayland answers there as well, but it does not
+		/// know the pointer over them: it keeps the last place and buttons it saw, so a drag would never move.
+		/// </summary>
+		private static bool IsNativeWayland => PlatformHelper.IsNativeWayland(LinuxPlatformInterop.GetReferenceWindow());
+
 		public (double X, double Y) GetCursorPosition()
 		{
 			// Prefer the X server's absolute answer; it is the only one that stays valid while the
 			// window a drag is moving keeps changing position.
-			if (X11.TryGetPointer(out var rootX, out var rootY))
+			if (!IsNativeWayland && X11.TryGetPointer(out var rootX, out var rootY))
 				return (rootX, rootY);
 
 			var window = LinuxPlatformInterop.GetReferenceWindow();
@@ -143,7 +149,7 @@ namespace AvalonDock.Platform
 			// spurious MouseUp events (notably right after a window/popup is shown during a press),
 			// which corrupt WPF's Mouse.LeftButton and end drags that the user is still performing.
 			// The X11 button mask cannot be faked by a synthesized WPF event.
-			if (X11.TryGetLeftButtonDown(out var isDown))
+			if (!IsNativeWayland && X11.TryGetLeftButtonDown(out var isDown))
 				return isDown;
 
 			return Mouse.LeftButton == MouseButtonState.Pressed;

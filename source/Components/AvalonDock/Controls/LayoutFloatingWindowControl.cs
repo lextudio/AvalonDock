@@ -1146,6 +1146,9 @@ namespace AvalonDock.Controls
 				return;
 			}
 
+			// X11 only: setting Left alone starts the drag (see OnPortableNativeLocationChanged) with the place the window had
+			// before Top is set, and the window would keep that distance to the pointer.
+			_isPlacedForDrag = PlatformHelper.IsX11(this);
 			Left = mousePosition.X - DragDelta.X;                 // BugFix Issue #6
 			Top = mousePosition.Y - DragDelta.Y;
 
@@ -1158,6 +1161,12 @@ namespace AvalonDock.Controls
 					Left = mousePosition.X - DragDelta.X;
 					Top = mousePosition.Y - DragDelta.Y;
 				}
+			}
+
+			if (_isPlacedForDrag)
+			{
+				_isPlacedForDrag = false;
+				OnPortableNativeLocationChanged(this, EventArgs.Empty);
 			}
 
 			_attachDrag = false;
@@ -1330,7 +1339,7 @@ namespace AvalonDock.Controls
 				return;
 			}
 
-			if (_portableDragging || Model?.Root?.Manager == null)
+			if (_portableDragging || _isPlacedForDrag || Model?.Root?.Manager == null)
 				return;
 
 			// A native title-bar drag can begin before the managed caption receives MouseDown.
@@ -1441,6 +1450,29 @@ namespace AvalonDock.Controls
 		/// chrome is detached. Presses below it belong to the content, not to the window drag.
 		/// </summary>
 		private double _portableCaptionHeight = 20;
+
+		/// <summary>The window is being given its first place under the pointer.</summary>
+		private bool _isPlacedForDrag;
+
+		/// <inheritdoc/>
+		protected override void OnGotKeyboardFocus(KeyboardFocusChangedEventArgs e)
+		{
+			base.OnGotKeyboardFocus(e);
+
+			// Wayland only: the compositor gives a window that is torn off the keyboard before anything in it was focused,
+			// and keys pressed then would be lost.
+			if (ReferenceEquals(e.NewFocus, this) && PlatformHelper.IsNativeWayland(this))
+				Dispatcher.BeginInvoke(DispatcherPriority.Input, new Action(FocusContent));
+		}
+
+		private void FocusContent()
+		{
+			if (!ReferenceEquals(Keyboard.FocusedElement, this)) return;
+			var content = Model?.Descendents().OfType<LayoutContent>().FirstOrDefault(c => c.IsSelected);
+			if (content == null) return;
+			content.IsActive = true;
+			if (ReferenceEquals(Keyboard.FocusedElement, this)) FocusElementManager.SetFocusOnLastElement(content);
+		}
 
 		/// <summary>Activates the window, ignoring teardown races.</summary>
 		private void ActivateWindowForCaptionPress()

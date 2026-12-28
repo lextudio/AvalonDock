@@ -88,6 +88,11 @@ namespace AvalonDock.Platform
 			if (window == null)
 				return;
 
+			// Wayland only: it cannot raise a window without giving it the keyboard, which a drag must not move to another
+			// window; the compositor keeps the dragged window on top by itself. X11 needs the raise.
+			if (PlatformHelper.IsNativeWayland(window))
+				return;
+
 			try
 			{
 				window.Activate();
