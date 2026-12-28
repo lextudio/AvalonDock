@@ -136,6 +136,14 @@ namespace AvalonDock.Controls
 			// Start a drag & drop action for a LayoutAnchorable
 			if (e.Handled || Model.CanMove == false) return;
 			if (Model.Root?.Manager?.IsDetached(Model) == true) return;
+			if (FocusElementManager.IsToggleFloatingPress(e))
+			{
+				_isMouseDown = false;
+				Model.Root?.Manager?.ToggleFloating(Model, wholePane: true);
+				e.Handled = true;
+				return;
+			}
+
 			var attachFloatingWindow = false;
 			var parentFloatingWindow = Model.FindParent<LayoutAnchorableFloatingWindow>();
 			if (parentFloatingWindow != null) attachFloatingWindow = parentFloatingWindow.Descendents().OfType<LayoutAnchorablePane>().Count() == 1;

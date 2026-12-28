@@ -2713,7 +2713,12 @@ namespace AvalonDock
 		/// by dragging its title bar (top header of a tool window).
 		/// </summary>
 		/// <param name="paneModel">The pane to float.</param>
-		internal virtual void StartDraggingFloatingWindowForPane(LayoutAnchorablePane paneModel)
+		internal virtual void StartDraggingFloatingWindowForPane(LayoutAnchorablePane paneModel) => FloatPane(paneModel, startDrag: true);
+
+		/// <summary>Moves a docked pane with all its tool windows into a floating window.</summary>
+		/// <param name="paneModel">The pane to float.</param>
+		/// <param name="startDrag">Whether the new window follows the pointer from here.</param>
+		private void FloatPane(LayoutAnchorablePane paneModel, bool startDrag)
 		{
 			var tearOffPoint = TakeTearOffPoint();
 			if (!AllowFloatingWindows) return;
@@ -2748,7 +2753,7 @@ namespace AvalonDock
 			Dispatcher.BeginInvoke(
 				new Action(() =>
 			{
-				fwc.AttachDrag();
+				if (startDrag) fwc.AttachDrag();
 				fwc.Show();
 
 				if (contentToFloat != null)
@@ -3025,6 +3030,58 @@ namespace AvalonDock
 			contentToFloat.Float();
 			ContentFloated?.Invoke(this, new ContentFloatedEventArgs(contentToFloat));
 			_coreContentFloated?.Invoke(this, new Core.Events.ContentEventArgs(contentToFloat));
+		}
+
+		/// <summary>
+		/// Moves a tool window or a document between its floating window and the place it was last docked at, as
+		/// Ctrl and a double click on its title or tab do in Visual Studio.
+		/// </summary>
+		/// <param name="content">The content whose title or tab was pressed.</param>
+		/// <param name="wholePane">Whether the others of its pane go with it: the title stands for all of them, a tab for one.</param>
+		/// <remarks>
+		/// The commands of the layout items do the work, so a command that the application replaced or that is not
+		/// available counts here too. It runs after the press was handled: the window that was pressed may close.
+		/// </remarks>
+		internal void ToggleFloating(LayoutContent content, bool wholePane)
+		{
+			if (content == null) return;
+			Dispatcher.BeginInvoke(DispatcherPriority.Input, new Action(() => ToggleFloatingCore(content, wholePane)));
+		}
+
+		private void ToggleFloatingCore(LayoutContent content, bool wholePane)
+		{
+			if (content.Root?.Manager != this) return;
+
+			if (content.FindParent<LayoutFloatingWindow>() != null)
+			{
+				// In the order of the tabs, so that each one finds its index again.
+				foreach (var item in wholePane ? content.Parent.Children.OfType<LayoutContent>().ToArray() : new[] { content })
+				{
+					var layoutItem = GetLayoutItemFromModel(item);
+					var command = item is LayoutAnchorable && item.FindParent<LayoutAnchorableFloatingWindow>() != null
+						? (layoutItem as LayoutAnchorableItem)?.DockCommand
+						: layoutItem?.DockAsDocumentCommand;
+					if (command?.CanExecute(null) == true) command.Execute(null);
+				}
+
+				content.IsSelected = true;
+				content.IsActive = true;
+			}
+			else if (wholePane && content.Parent is LayoutAnchorablePane pane && pane.Children.Count > 1)
+			{
+				// The pane goes where the pressed one floated last.
+				pane.FloatingLeft = content.FloatingLeft;
+				pane.FloatingTop = content.FloatingTop;
+				pane.FloatingWidth = content.FloatingWidth;
+				pane.FloatingHeight = content.FloatingHeight;
+				FloatPane(pane, startDrag: false);
+				content.IsActive = true;
+			}
+			else
+			{
+				var command = GetLayoutItemFromModel(content)?.FloatCommand;
+				if (command?.CanExecute(null) == true) command.Execute(null);
+			}
 		}
 
 		/// <summary>Docks the specified anchorable.</summary>

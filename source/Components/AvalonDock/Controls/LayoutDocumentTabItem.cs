@@ -112,6 +112,13 @@ namespace AvalonDock.Controls
 				return;
 			}
 			
+			if (FocusElementManager.IsToggleFloatingPress(e))
+			{
+				ReleaseMouseCapture();
+				Model?.Root?.Manager?.ToggleFloating(Model, wholePane: false);
+				return;
+			}
+
 			if (e.ClickCount != 1) return;
 			_mouseDownPoint = e.GetPosition(this);
 			_isMouseDown = true;

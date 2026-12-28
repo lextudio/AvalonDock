@@ -121,6 +121,14 @@ namespace AvalonDock.Controls
 				if (anchorAble.CanMove == false) return;
 			}
 
+			if (FocusElementManager.IsToggleFloatingPress(e))
+			{
+				_isMouseDown = false;
+				_draggingItem = null;
+				Model?.Root?.Manager?.ToggleFloating(Model, wholePane: false);
+				return;
+			}
+
 			_isMouseDown = true;
 			_mouseDownScreenPoint = this.PointToScreenDPI(e.GetPosition(this));
 			_draggingItem = this;

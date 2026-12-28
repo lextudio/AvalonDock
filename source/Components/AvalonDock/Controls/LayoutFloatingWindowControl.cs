@@ -517,6 +517,12 @@ namespace AvalonDock.Controls
 
 					break;
 
+				case Win32Helper.WM_NCLBUTTONDBLCLK:
+					// Without Ctrl the window manager maximizes or restores the window.
+					if (wParam.ToInt32() == Win32Helper.HT_CAPTION && (Keyboard.Modifiers & ModifierKeys.Control) != 0 && ToggleFloating())
+						handled = true;
+					break;
+
 				case Win32Helper.WM_SYSCOMMAND:
 					var command = (int)wParam & 0xFFF0;
 					if (command == Win32Helper.SC_MAXIMIZE || command == Win32Helper.SC_RESTORE) UpdateMaximizedState(command == Win32Helper.SC_MAXIMIZE);
@@ -702,13 +708,13 @@ namespace AvalonDock.Controls
 				(s, args) => Microsoft.Windows.Shell.SystemCommands.CloseWindow((Window)args.Parameter)));
 			CommandBindings.Add(new CommandBinding(
 				Microsoft.Windows.Shell.SystemCommands.MaximizeWindowCommand,
-				(s, args) => Microsoft.Windows.Shell.SystemCommands.MaximizeWindow((Window)args.Parameter)));
+				(s, args) => ChangeMaximized((Window)args.Parameter, true)));
 			CommandBindings.Add(new CommandBinding(
 				Microsoft.Windows.Shell.SystemCommands.MinimizeWindowCommand,
 				(s, args) => Microsoft.Windows.Shell.SystemCommands.MinimizeWindow((Window)args.Parameter)));
 			CommandBindings.Add(new CommandBinding(
 				Microsoft.Windows.Shell.SystemCommands.RestoreWindowCommand,
-				(s, args) => Microsoft.Windows.Shell.SystemCommands.RestoreWindow((Window)args.Parameter)));
+				(s, args) => ChangeMaximized((Window)args.Parameter, false)));
 
 			// On portable backends WindowChromeWorker is inert, so the borderless custom caption the
 			// template draws is never applied and the backend additionally draws its own native title
@@ -1225,6 +1231,21 @@ namespace AvalonDock.Controls
 			_isInternalChange = false;
 		}
 
+		/// <summary>Maximizes or restores a floating window for the buttons of its caption and a double click on it.</summary>
+		/// <remarks>
+		/// On Windows the system command comes back as WM_SYSCOMMAND, where the state of the model is changed first. A
+		/// portable backend changes the window only, which <see cref="OnStateChanged"/> would take back.
+		/// </remarks>
+		private static void ChangeMaximized(Window window, bool maximize)
+		{
+			if (UsePortableCaptionDrag && window is LayoutFloatingWindowControl floatingWindow)
+				floatingWindow.UpdateMaximizedState(maximize);
+			else if (maximize)
+				Microsoft.Windows.Shell.SystemCommands.MaximizeWindow(window);
+			else
+				Microsoft.Windows.Shell.SystemCommands.RestoreWindow(window);
+		}
+
 		private void UpdateDragPosition()
 		{
 			if (_dragService == null)
@@ -1556,8 +1577,40 @@ namespace AvalonDock.Controls
 			ActivateWindowForCaptionPress();
 			ActivateContentForCaptionPress();
 
+			if (e.ClickCount == 2)
+			{
+				// What the window manager does on Windows (see WM_NCLBUTTONDBLCLK).
+				if (e.Timestamp == _captionDoubleClickTimestamp)
+				{
+					// One press gets here by each of the events this method handles.
+				}
+				else if (FocusElementManager.IsToggleFloatingPress(e))
+					ToggleFloating();
+				else if (WindowState == WindowState.Maximized)
+					ChangeMaximized(this, false);
+				else if (ResizeMode == ResizeMode.CanResize || ResizeMode == ResizeMode.CanResizeWithGrip)
+					ChangeMaximized(this, true);
+				_captionDoubleClickTimestamp = e.Timestamp;
+				e.Handled = true;
+				return;
+			}
+
 			BeginPortableDrag(PointToScreen(e.GetPosition(this)));
 			e.Handled = true;
+		}
+
+		/// <summary>The last double click on the caption.</summary>
+		private int? _captionDoubleClickTimestamp;
+
+		/// <summary>Docks the content of this window where it was docked last.</summary>
+		/// <returns>Whether there is one pane to dock; with several of them each has a title of its own.</returns>
+		private bool ToggleFloating()
+		{
+			var manager = Model?.Root?.Manager;
+			var panes = Model?.Descendents().OfType<ILayoutContentSelector>().ToArray();
+			if (manager == null || panes?.Length != 1 || panes[0].SelectedContent == null) return false;
+			manager.ToggleFloating(panes[0].SelectedContent, wholePane: true);
+			return true;
 		}
 
 		/// <summary>Starts to move the window with the pointer, which stays over the point it is at now.</summary>

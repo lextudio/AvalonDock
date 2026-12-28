@@ -144,6 +144,12 @@ namespace AvalonDock.Controls
 			return focused;
 		}
 
+		/// <summary>Whether a press floats a docked title or tab, or docks a floating one: a double click with Ctrl, as in Visual Studio.</summary>
+		/// <param name="e">The press of the mouse button.</param>
+		/// <returns><see langword="true"/> for the second press of the double click.</returns>
+		internal static bool IsToggleFloatingPress(MouseButtonEventArgs e) =>
+			e.ChangedButton == MouseButton.Left && e.ClickCount == 2 && (Keyboard.Modifiers & ModifierKeys.Control) != 0;
+
 		/// <summary>
 		/// Activates the content of a tab that is pressed. When the tab is selected already the press ends here: the
 		/// <see cref="System.Windows.Controls.TabItem"/> around it would give the keyboard to the frame of the content,
