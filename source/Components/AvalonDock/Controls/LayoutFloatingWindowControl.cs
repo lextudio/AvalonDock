@@ -1098,6 +1098,16 @@ namespace AvalonDock.Controls
 			}
 		}
 
+		private void SetFloatingSizeOfPanes(Size size)
+		{
+			if (Model == null || size.Width <= 0 || size.Height <= 0) return;
+			foreach (var posElement in Model.Descendents().OfType<ILayoutElementForFloatingWindow>())
+			{
+				posElement.FloatingWidth = size.Width;
+				posElement.FloatingHeight = size.Height;
+			}
+		}
+
 		private void OnActivated(object sender, EventArgs e)
 		{
 			InternalOnActivated(sender, e);
@@ -1279,6 +1289,7 @@ namespace AvalonDock.Controls
 		private Point _portableDragOffset;   // pointer-to-window-origin offset, in screen coords
 		private Point _portableLastPointer;  // last pointer screen position seen during the drag
 		private DateTime _portableDragStartUtc;
+		private Size _portableDragSize; // the window's size when the drag began
 
 		// Set when a drag is forced to end (by either watchdog in OnPortableNativeDragTick) while the
 		// real mouse button is still physically down. Without this, OnPortableNativeLocationChanged's
@@ -1389,6 +1400,7 @@ namespace AvalonDock.Controls
 			_portableDragging = true;
 			_portableNativeDragging = true;
 			_portableDragStartUtc = DateTime.UtcNow;
+			_portableDragSize = new Size(ActualWidth, ActualHeight);
 			_portableLastPointer = PlatformHelper.GetCursorPosition();
 			var nativeOrigin = PlatformHelper.GetWindowContentOrigin(this);
 			_portableDragOffset = new Point(_portableLastPointer.X - nativeOrigin.X, _portableLastPointer.Y - nativeOrigin.Y);
@@ -1637,6 +1649,7 @@ namespace AvalonDock.Controls
 			_portableLastPointer = pointer;
 			_portableDragging = true;
 			_portableDragStartUtc = DateTime.UtcNow;
+			_portableDragSize = new Size(ActualWidth, ActualHeight);
 			if (_dragService == null)
 				_dragService = new DragService(this);
 			SetIsDragging(true);
@@ -1730,7 +1743,13 @@ namespace AvalonDock.Controls
 			if (_dragService != null)
 			{
 				if (drop)
+				{
+					// The drop targets of a maximized window are at the edge of the screen, where a desktop such as GNOME gives a
+					// window half of the screen when the button comes up. The pad docks with the size it was dragged with.
+					SetFloatingSizeOfPanes(_portableDragSize);
 					_dragService.Drop(_portableLastPointer, out dropHandled);
+					if (!dropHandled) SetFloatingSizeOfPanes(new Size(ActualWidth, ActualHeight));
+				}
 				else
 					_dragService.Abort();
 				_dragService = null;
