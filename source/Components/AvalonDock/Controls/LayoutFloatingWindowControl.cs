@@ -1751,7 +1751,10 @@ namespace AvalonDock.Controls
 					if (!dropHandled) SetFloatingSizeOfPanes(new Size(ActualWidth, ActualHeight));
 				}
 				else
+				{
 					_dragService.Abort();
+				}
+
 				_dragService = null;
 			}
 
