@@ -3027,9 +3027,26 @@ namespace AvalonDock
 			if (coreFloatingArgs.Cancel)
 				return;
 
+			PlaceBesideDockedPane(contentToFloat);
 			contentToFloat.Float();
 			ContentFloated?.Invoke(this, new ContentFloatedEventArgs(contentToFloat));
 			_coreContentFloated?.Invoke(this, new Core.Events.ContentEventArgs(contentToFloat));
+		}
+
+		/// <summary>Gives a docked content that never floated a place next to its pane, for a window that does not follow the pointer.</summary>
+		/// <param name="content">The content that is about to float.</param>
+		private void PlaceBesideDockedPane(LayoutContent content)
+		{
+			if (content.FloatingLeft != 0 || content.FloatingTop != 0 || content.FindParent<LayoutFloatingWindow>() != null) return;
+
+			const double Offset = 30;
+			var manager = this.GetScreenArea();
+			var paneControl = this.FindVisualChildren<FrameworkElement>().FirstOrDefault(control => (control as ILayoutControl)?.Model == content.Parent);
+			var pane = paneControl?.GetScreenArea() ?? manager;
+
+			// Towards the middle, so that a pane at the edge of the screen does not leave it.
+			content.FloatingLeft = pane.Left + (pane.Left + pane.Right > manager.Left + manager.Right ? -Offset : Offset);
+			content.FloatingTop = pane.Top + (pane.Top + pane.Bottom > manager.Top + manager.Bottom ? -Offset : Offset);
 		}
 
 		/// <summary>
@@ -3070,6 +3087,7 @@ namespace AvalonDock
 			else if (wholePane && content.Parent is LayoutAnchorablePane pane && pane.Children.Count > 1)
 			{
 				// The pane goes where the pressed one floated last.
+				PlaceBesideDockedPane(content);
 				pane.FloatingLeft = content.FloatingLeft;
 				pane.FloatingTop = content.FloatingTop;
 				pane.FloatingWidth = content.FloatingWidth;

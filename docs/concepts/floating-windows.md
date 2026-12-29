@@ -17,7 +17,7 @@ Floating windows allow users to tear off documents or tool windows into independ
 Any dockable content — documents or anchorables — can be floated by:
 
 1. **Dragging** a tab away from its pane
-2. **Double-clicking** a title or a tab with <kbd>Ctrl</kbd>, as in Visual Studio: the title takes all the tool windows of its pane along, a tab only its own. The same on a floating window docks it where it was docked last
+2. **Double-clicking** a title or a tab with <kbd>Ctrl</kbd>, as in Visual Studio: the title takes all the tool windows of its pane along, a tab only its own. The same on a floating window docks it where it was docked last. A content that never floated opens next to its pane
 3. **Programmatically** calling `Float()` on a layout content
 
 When content is floated, AvalonDock creates a floating window that:
