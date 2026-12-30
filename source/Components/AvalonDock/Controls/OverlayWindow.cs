@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Linq;
+using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
@@ -110,9 +111,15 @@ namespace AvalonDock.Controls
 			UpdateThemeResources();
 		}
 
+		// On Windows WPF itself keeps the window at Left and Top. A second move there took these units for pixels, so that
+		// above 100 % the window with the docking marks went to the corner of the screen.
+		private static bool WpfPlacesTheWindow { get; } = RuntimeInformation.IsOSPlatform(OSPlatform.Windows);
+
 		/// <summary>Moves the native window to the position WPF reports for it (portable backends only).</summary>
 		internal void AlignNativePosition()
 		{
+			if (WpfPlacesTheWindow)
+				return;
 			PlatformHelper.SetWindowPosition(this, Left, Top);
 			// A reused OverlayWindow can receive a newly-created native window when Show() is
 			// called again. Immediately after Show the portable host mapping may still point at
@@ -137,6 +144,8 @@ namespace AvalonDock.Controls
 		/// <summary>Re-applies the native position while a drag is in progress so the overlay does not drift.</summary>
 		internal void EnsureNativePositionDuringDrag()
 		{
+			if (WpfPlacesTheWindow)
+				return;
 			PlatformHelper.CacheNativeWindowHandle(this);
 			if (_dragAlignmentPending)
 				return;
