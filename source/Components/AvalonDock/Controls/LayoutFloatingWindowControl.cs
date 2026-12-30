@@ -1288,6 +1288,7 @@ namespace AvalonDock.Controls
 		private volatile bool _portableDragPumpRunning;
 		private Point _portableDragOffset;   // pointer-to-window-origin offset, in screen coords
 		private Point _portableLastPointer;  // last pointer screen position seen during the drag
+		private Point? _portablePressPointer; // where the caption was pressed, until the pointer has left that point
 		private DateTime _portableDragStartUtc;
 		private Size _portableDragSize; // the window's size when the drag began
 
@@ -1402,6 +1403,7 @@ namespace AvalonDock.Controls
 			_portableDragStartUtc = DateTime.UtcNow;
 			_portableDragSize = new Size(ActualWidth, ActualHeight);
 			_portableLastPointer = PlatformHelper.GetCursorPosition();
+			_portablePressPointer = null;
 			var nativeOrigin = PlatformHelper.GetWindowContentOrigin(this);
 			_portableDragOffset = new Point(_portableLastPointer.X - nativeOrigin.X, _portableLastPointer.Y - nativeOrigin.Y);
 			var dragService = new DragService(this);
@@ -1478,6 +1480,19 @@ namespace AvalonDock.Controls
 		/// </summary>
 		private void UpdatePortableDragPosition(Point pointer)
 		{
+			// A press alone is no drag. The drag service brings the main window to the front, and on X11 the keyboard goes
+			// there and back: a held Ctrl is forgotten, and the second press of Ctrl and a double click maximizes.
+			if (_portablePressPointer is Point press)
+			{
+				if (Math.Abs(pointer.X - press.X) < SystemParameters.MinimumHorizontalDragDistance
+					&& Math.Abs(pointer.Y - press.Y) < SystemParameters.MinimumVerticalDragDistance)
+				{
+					return;
+				}
+
+				_portablePressPointer = null;
+			}
+
 			_portableLastPointer = pointer;
 			var requestedLeft = pointer.X - _portableDragOffset.X;
 			var requestedTop = pointer.Y - _portableDragOffset.Y;
@@ -1622,6 +1637,7 @@ namespace AvalonDock.Controls
 			}
 
 			BeginPortableDrag(PointToScreen(e.GetPosition(this)));
+			_portablePressPointer = _portableLastPointer;
 			e.Handled = true;
 		}
 
@@ -1647,6 +1663,7 @@ namespace AvalonDock.Controls
 				: PlatformHelper.GetWindowContentOrigin(this);
 			_portableDragOffset = new Point(pointer.X - nativeOrigin.X, pointer.Y - nativeOrigin.Y);
 			_portableLastPointer = pointer;
+			_portablePressPointer = null;
 			_portableDragging = true;
 			_portableDragStartUtc = DateTime.UtcNow;
 			_portableDragSize = new Size(ActualWidth, ActualHeight);
@@ -1734,6 +1751,9 @@ namespace AvalonDock.Controls
 			if (!_portableDragging)
 				return;
 
+			var released = drop;
+			if (_portablePressPointer != null) drop = false; // only a click
+			_portablePressPointer = null;
 			_portableDragging = false;
 			_portableNativeDragging = false;
 			StopPortableDragPump();
@@ -1761,7 +1781,7 @@ namespace AvalonDock.Controls
 			SetIsDragging(false);
 			if (dropHandled)
 				Dispatcher.BeginInvoke(DispatcherPriority.ContextIdle, new Action(() => InternalClose()));
-			else if (drop && PlatformHelper.IsX11(this))
+			else if (released && PlatformHelper.IsX11(this))
 				// X11 only: the button comes up in the window it went down in, whose content below the pointer takes WPF's
 				// focus, while the window manager has given the keyboard to this one.
 				Dispatcher.BeginInvoke(DispatcherPriority.Input, new Action(FocusContentAfterDrag));
