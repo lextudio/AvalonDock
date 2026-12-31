@@ -1328,9 +1328,10 @@ namespace AvalonDock.Controls
 		// actually stopping. Cleared only once the button is observed to have actually gone up.
 		private bool _suppressNativeDragUntilButtonReleased;
 
-		// No legitimate drag in this app runs anywhere near this long - it exists purely as a backstop
-		// against a drag whose end was missed (see OnPortableNativeDragTick), so it can be generous.
-		private static readonly TimeSpan MaxPortableDragDuration = TimeSpan.FromMinutes(2);
+		// A backstop against a drag whose end was missed (see OnPortableNativeDragTick). macOS tells the real state of the button,
+		// so there it can be generous to a user who takes time.
+		private static readonly TimeSpan MaxPortableDragDuration =
+			RuntimeInformation.IsOSPlatform(OSPlatform.OSX) ? TimeSpan.FromMinutes(2) : TimeSpan.FromSeconds(15);
 
 		// See OnPortableNativeDragTick: synthetic (injected) mouse-downs are not reflected in the
 		// physical HID button state immediately, so the button-state watchdog must not run before
@@ -1604,6 +1605,11 @@ namespace AvalonDock.Controls
 
 		private void OnPortableCaptionMouseDown(object sender, MouseButtonEventArgs e)
 		{
+			// The button goes down again, so it came up, and the drag before did not hear of it. One press gets here by several
+			// events, which is why a drag that has only just begun goes on.
+			if (_portableDragging && e.ChangedButton == MouseButton.Left && DateTime.UtcNow - _portableDragStartUtc > PortableNativeDragGracePeriod)
+				EndPortableDrag(drop: false);
+
 			if (_portableDragging)
 			{
 				e.Handled = true;

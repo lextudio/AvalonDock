@@ -2748,9 +2748,9 @@ namespace AvalonDock
 				Dispatcher.BeginInvoke(
 					new Action(() =>
 				{
-					// The drag begins when the window is activated. The window of a single document is used again, and one that
-					// is active already is not activated once more: its drag begins at once.
-					if (startDrag) fwc.AttachDrag(onActivated: show || !fwc.IsActive);
+					// The drag begins when a new window is activated. The window of a single document is used again, and one that is
+					// active already is not activated once more; off Windows that is not always known, and nothing has to be waited for.
+					if (startDrag) fwc.AttachDrag(onActivated: show || (!fwc.IsActive && !LayoutFloatingWindowControl.UsePortableCaptionDrag));
 
 					// Content can be floated before the window hosting this DockingManager has been shown,
 					// in which case the floating window is only shown once the hosting window is (issue #618).
