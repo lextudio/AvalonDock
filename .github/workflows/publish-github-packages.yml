@@ -3,7 +3,9 @@
 #
 # The branch is upstream's master plus what upstream does not have yet. Every run has a version of its own,
 # <upstream's next version>-opendevelop.<run number>, so a published version never changes and never takes the
-# number of an upstream release. OpenDevelop pins one in Directory.Packages.props once the CI of the commit passed.
+# number of an upstream release. Nothing is published before the unit tests passed on Windows with Microsoft's WPF. A push
+# that changes the tests only publishes nothing; when it repairs a failed run, start this workflow by hand on the branch.
+# OpenDevelop pins a version in Directory.Packages.props once the CI of the commit passed.
 name: Publish to GitHub Packages
 
 on:
@@ -26,8 +28,29 @@ env:
   NuGetPackageSourceCredentials_openavalon: Username=${{ github.actor }};Password=${{ secrets.GITHUB_TOKEN }};ValidAuthenticationTypes=Basic
 
 jobs:
-  publish:
+  test:
+    name: Unit tests (Windows)
     if: github.repository == 'lextudio/AvalonDock'
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: |
+            10.0.x
+            11.0.x
+
+      # A crash of the test host fails this step too, although its summary then says "Passed!" for the tests before it.
+      - name: Test
+        run: >
+          dotnet test source/AutomationTest/AvalonDockTest/AvalonDockTest.csproj
+          --configuration Release
+          --filter "Category!=FlaUI"
+
+  publish:
+    needs: test
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
