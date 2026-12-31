@@ -145,7 +145,7 @@ namespace AvalonDock.Controls
 
 			if (!IsMouseCaptured || !_allowDrag) return;
 			var mousePosInScreenCoord = this.PointToScreenDPI(e.GetPosition(this));
-			if (!_parentDocumentTabPanelScreenArea.Contains(mousePosInScreenCoord) || IsAloneInFloatingWindow())
+			if (!_parentDocumentTabPanelScreenArea.Contains(mousePosInScreenCoord) || IsAloneInFloatingGroup())
 			{
 				StartDraggingFloatingWindowForContent();
 			}
@@ -211,11 +211,11 @@ namespace AvalonDock.Controls
 		}
 
 		/// <summary>
-		/// Whether a drag of this tab moves its whole window. There is no other tab to change places with, so the drag need
-		/// not wait until the pointer leaves the tabs; it may leave the window first, where a move is not always reported.
+		/// Whether this is the only tab of its group in a floating window. There is no other tab to change places with, so the drag
+		/// need not wait until the pointer leaves the tabs; it may leave the window first, where a move is not always reported.
 		/// </summary>
-		private bool IsAloneInFloatingWindow() =>
-			Model?.FindParent<LayoutFloatingWindow>() is LayoutFloatingWindow window && window.Descendents().OfType<LayoutContent>().Count() == 1;
+		private bool IsAloneInFloatingGroup() =>
+			Model?.Parent?.ChildrenCount == 1 && Model.FindParent<LayoutFloatingWindow>() != null;
 
 		private void UpdateDragDetails()
 		{
