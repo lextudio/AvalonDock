@@ -63,8 +63,10 @@ namespace AvalonDockTest
 					Assert.That(end.Y, Is.LessThanOrEqualTo(info.WorkBottom));
 				});
 
-				floating.WindowState = WindowState.Normal;
+				// As the button of the caption does. An owned window takes back a change of WindowState from outside.
+				SendMessage(new WindowInteropHelper(floating).Handle, WmSysCommand, new IntPtr(ScRestore), IntPtr.Zero);
 				Settle(window);
+				Assert.That(floating.WindowState, Is.EqualTo(WindowState.Normal));
 				Assert.That(header.TranslatePoint(default(Point), floating).X, Is.LessThanOrEqualTo(1));
 			}
 			finally
@@ -74,6 +76,12 @@ namespace AvalonDockTest
 		}
 
 		private static void Settle(DispatcherObject window) => window.Dispatcher.Invoke(() => { }, DispatcherPriority.ApplicationIdle);
+
+		private const int WmSysCommand = 0x0112;
+		private const int ScRestore = 0xF120;
+
+		[DllImport("user32.dll", EntryPoint = "SendMessageW")]
+		private static extern IntPtr SendMessage(IntPtr window, int message, IntPtr wParam, IntPtr lParam);
 
 		[DllImport("user32.dll")]
 		private static extern IntPtr MonitorFromWindow(IntPtr window, int flags);

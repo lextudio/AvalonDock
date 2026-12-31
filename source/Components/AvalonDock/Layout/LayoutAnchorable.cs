@@ -227,12 +227,16 @@ namespace AvalonDock.Layout
 			var root = Root as LayoutRoot;
 			LayoutAnchorablePane anchorablePane = null;
 
+			// A floating tool window leaves its window: the pane it is in, or one of another window, is no place to dock at.
+			var isFloating = IsFloating;
+
 			// look for active content parent pane
 			if (root.ActiveContent != null && root.ActiveContent != this) anchorablePane = root.ActiveContent.Parent as LayoutAnchorablePane;
+			if (isFloating && anchorablePane?.IsHostedInFloatingWindow == true) anchorablePane = null;
 			// look for a pane on the right side
 			if (anchorablePane == null) anchorablePane = root.Descendents().OfType<LayoutAnchorablePane>().FirstOrDefault(pane => !pane.IsHostedInFloatingWindow && pane.GetSide() == AnchorSide.Right);
 			// look for an available pane
-			if (anchorablePane == null) anchorablePane = root.Descendents().OfType<LayoutAnchorablePane>().FirstOrDefault();
+			if (anchorablePane == null) anchorablePane = root.Descendents().OfType<LayoutAnchorablePane>().FirstOrDefault(pane => !isFloating || !pane.IsHostedInFloatingWindow);
 			var added = false;
 			if (root.Manager.LayoutUpdateStrategy != null)
 				added = root.Manager.LayoutUpdateStrategy.BeforeInsertAnchorable(root, this, anchorablePane);

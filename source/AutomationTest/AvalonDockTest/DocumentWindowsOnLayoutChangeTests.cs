@@ -57,7 +57,10 @@ namespace AvalonDockTest
 		{
 			Run(true, (manager, oldLayout, window, documents) =>
 			{
+				// The first one became active while the layout was set, before the manager followed it.
+				documents[1].IsActive = true;
 				documents[0].IsActive = true;
+				Assert.That(manager.ActiveContent, Is.SameAs(documents[0].Content));
 				var newLayout = NewLayout();
 				var other = new LayoutDocument { Title = "Other", ContentId = "other", Content = new TextBox() };
 				newLayout.Descendents().OfType<LayoutDocumentPane>().First().Children.Add(other);
