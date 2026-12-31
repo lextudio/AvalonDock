@@ -62,6 +62,16 @@ CI runs them through `.github/scripts/Invoke-FlaUITests.ps1`, which reruns faile
 LibreWPF line: build `source/AvalonDock.LibreWPF.sln` (Debug), then run
 `source/DevFlowIntegrationTests` (see `docs/librewpf.md`, "Running the suite").
 
+### Before a push to `opendevelop` (lextudio's fork)
+
+A push publishes packages. Collect the finished repairs and push once, after all of this passed for the commit:
+
+1. The DevFlow suite on a Mac: build `source/TestApp/TestApp.LibreWPF.csproj`, `source/AvalonDockCodeApp/AvalonDockCodeApp.LibreWPF.csproj` and
+   `source/DevFlowIntegrationTests` (Debug), then run the suite. It uses the real mouse: ask the person at the Mac first.
+2. The changed behaviour on Linux, native Wayland at 200 %.
+
+The unit tests on Windows follow in `publish-github-packages.yml`; nothing is published when they fail.
+
 ## Project Structure
 
 - `source/Components/AvalonDock` - main docking library (`AvalonDock.csproj` and `AvalonDock.LibreWPF.csproj`)
