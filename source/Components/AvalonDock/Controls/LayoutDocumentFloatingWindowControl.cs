@@ -7,6 +7,7 @@ using System.Windows.Input;
 
 using AvalonDock.Commands;
 using AvalonDock.Layout;
+using AvalonDock.Platform;
 
 using Microsoft.Windows.Shell;
 
@@ -227,7 +228,11 @@ namespace AvalonDock.Controls
 			// Usually, the overlay window is made a child of the main window. However, if the floating
 			// window being dragged isn't also a child of the main window (because OwnedByDockingManagerWindow
 			// is set to false to allow the parent window to be minimized independently of floating windows)
-			if (draggingWindow?.OwnedByDockingManagerWindow ?? true)
+			// A Wayland program places the overlay relative to its owner only and does not know how far its windows are
+			// apart, so there the overlay belongs to the window it covers.
+			if (PlatformHelper.IsNativeWayland(this))
+				_overlayWindow.Owner = this;
+			else if (draggingWindow?.OwnedByDockingManagerWindow ?? true)
 				_overlayWindow.Owner = Window.GetWindow(_model.Root.Manager);
 			else
 				_overlayWindow.Owner = null;
