@@ -182,6 +182,8 @@ namespace AvalonDockTest
 			finally
 			{
 				host.Close();
+				// AvalonDock forgets the manager when it is unloaded, and the thread of the next test may not touch this one.
+				DoEvents();
 			}
 		}
 
