@@ -54,6 +54,21 @@ namespace AvalonDock.Controls
 		/// <summary>Whether this window was closed: the DockingManager is not its parent any more.</summary>
 		private bool _isClosed;
 
+		private static long _lastActivationOrder;
+
+		/// <summary>
+		/// Gets a number that grows with every activation of a floating window, a new one counting as activated: the window with
+		/// the highest one is in front where the system does not tell the order of the windows.
+		/// </summary>
+		internal long ActivationOrder { get; private set; } = ++_lastActivationOrder;
+
+		/// <inheritdoc/>
+		protected override void OnActivated(EventArgs e)
+		{
+			ActivationOrder = ++_lastActivationOrder;
+			base.OnActivated(e);
+		}
+
 		/// <summary>
 		/// On Windows the hosted content is the root of its own HwndSource and the DockingManager is its logical
 		/// parent, so FindAncestor bindings to the DockingManager (tab headers, title templates), resource lookups

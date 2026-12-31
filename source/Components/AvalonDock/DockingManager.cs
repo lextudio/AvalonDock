@@ -2797,6 +2797,9 @@ namespace AvalonDock
 			{
 				var b = Win32Helper.GetWindowZOrder(windowParentHandle, out var mainWindow_z);
 				var currentHandle = Win32Helper.GetWindow(windowParentHandle, (uint)Win32Helper.GetWindow_Cmd.GW_HWNDFIRST);
+				if (currentHandle == IntPtr.Zero)
+					AddHostsByActivation(topFloatingWindows, bottomFloatingWindows, dragFloatingWindow, parentWindow);
+
 				while (currentHandle != IntPtr.Zero)
 				{
 					for (int i = 0; i < _fwList.Count; i++)
@@ -2821,20 +2824,38 @@ namespace AvalonDock
 			}
 			catch
 			{
-				// The Win32 z-order walk (shimmed by the portable windowing backend) can fail or
-				// silently come up empty; falling back to a plain enumeration keeps drags usable.
 				topFloatingWindows.Clear();
 				bottomFloatingWindows.Clear();
-				foreach (var fw in _fwList)
-				{
-					if (fw is IOverlayWindowHost host && fw != dragFloatingWindow && fw.IsVisible && fw.Model.Root != null && fw.Model.Root.Manager == this)
-						topFloatingWindows.Add(host);
-				}
+				AddHostsByActivation(topFloatingWindows, bottomFloatingWindows, dragFloatingWindow, parentWindow);
 			}
 
 			overlayWindowHosts.AddRange(topFloatingWindows);
 			overlayWindowHosts.Add(this);
 			overlayWindowHosts.AddRange(bottomFloatingWindows);
+		}
+
+		/// <summary>
+		/// Adds the floating windows a drag can drop into where the system does not tell the order of the windows: on Linux
+		/// and macOS the portable user32 answers every GetWindow with "none", without an error. The window that was active
+		/// last is taken for the one in front.
+		/// </summary>
+		/// <param name="top">Receives the windows in front of the main window.</param>
+		/// <param name="bottom">Receives the windows behind the main window.</param>
+		/// <param name="dragFloatingWindow">The floating window being dragged.</param>
+		/// <param name="mainWindow">The window of this manager.</param>
+		private void AddHostsByActivation(List<IOverlayWindowHost> top, List<IOverlayWindowHost> bottom, LayoutFloatingWindowControl dragFloatingWindow, Window mainWindow)
+		{
+			foreach (var fw in _fwList.OrderByDescending(f => f.ActivationOrder))
+			{
+				if (!(fw is IOverlayWindowHost host) || fw == dragFloatingWindow || !fw.IsVisible || fw.Model.Root == null || fw.Model.Root.Manager != this)
+					continue;
+
+				// An owned window is always in front of its owner; another one is behind the main window while that is active.
+				if (fw.OwnedByDockingManagerWindow || mainWindow == null || !mainWindow.IsActive)
+					top.Add(host);
+				else
+					bottom.Add(host);
+			}
 		}
 
 		/// <summary>Removes a floating window from the manager.</summary>
