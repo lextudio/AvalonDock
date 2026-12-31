@@ -39,6 +39,15 @@ namespace AvalonDock.Platform
 #endif
 		}
 
+		/// <summary>Whether <see cref="GetCursorPosition"/> is in the units of <c>Window.Left</c> and <c>Top</c>.</summary>
+		/// <remarks>macOS and Wayland say so; an X server tells its pixels.</remarks>
+		/// <param name="visual">The visual that is compared with the pointer.</param>
+		/// <returns><c>true</c> when the pointer must not be divided by the scale of the display.</returns>
+		internal static bool ReportsLogicalPointer(System.Windows.Media.Visual visual)
+			=> UsesLogicalScreenCoordinates(visual) &&
+				(System.Runtime.InteropServices.RuntimeInformation.IsOSPlatform(System.Runtime.InteropServices.OSPlatform.OSX) ||
+					(Window.GetWindow(visual) is Window window && IsNativeWayland(window)));
+
 		/// <summary>
 		/// Gets a value indicating whether every window is drawn on one surface, a browser page or a phone's screen, and none
 		/// has a system window of its own.

@@ -137,6 +137,10 @@ namespace AvalonDock.Controls
 		/// <returns>The transform to device dpi.</returns>
 		public static Point TransformToDeviceDPI(this Visual visual, Point pt)
 		{
+			// Divided once more, the pointer over a Retina display would be taken for a place halfway to the corner.
+			if (PlatformHelper.ReportsLogicalPointer(visual))
+				return pt;
+
 			var compositionTarget = PresentationSource.FromVisual(visual)?.CompositionTarget ?? null;
 			if (compositionTarget == null)
 				return default;
