@@ -186,4 +186,19 @@
   <data name="Active_ToolWindows" xml:space="preserve">
     <value>使用中工具視窗</value>
   </data>
+  <data name="Anchorable_DetachToWindow" xml:space="preserve">
+    <value>視窗</value>
+  </data>
+  <data name="Document_CloseAllButPinned" xml:space="preserve">
+    <value>關閉已釘選以外的所有索引標籤</value>
+  </data>
+  <data name="Document_PinTab" xml:space="preserve">
+    <value>釘選索引標籤</value>
+  </data>
+  <data name="Document_UnpinTab" xml:space="preserve">
+    <value>取消釘選索引標籤</value>
+  </data>
+  <data name="Document_KeepTabOpen" xml:space="preserve">
+    <value>讓索引標籤保持開啟</value>
+  </data>
 </root>

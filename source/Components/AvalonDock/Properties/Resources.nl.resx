@@ -118,72 +118,87 @@
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
   <data name="Active_Files" xml:space="preserve">
-    <value>Aktivní soubory</value>
+    <value>Actieve bestanden</value>
   </data>
   <data name="Active_ToolWindows" xml:space="preserve">
-    <value>Aktivní nástroj Windows</value>
+    <value>Actieve tool Windows</value>
   </data>
   <data name="Anchorable_AutoHide" xml:space="preserve">
-    <value>Skrývat automaticky</value>
+    <value>Automatisch verbergen</value>
   </data>
   <data name="Anchorable_BtnAutoHide_Hint" xml:space="preserve">
-    <value>Skrývat automaticky</value>
+    <value>Automatisch verbergen</value>
   </data>
   <data name="Anchorable_BtnClose_Hint" xml:space="preserve">
-    <value>Skrýt</value>
+    <value>Verbergen</value>
   </data>
   <data name="Anchorable_CxMenu_Hint" xml:space="preserve">
-    <value>Pozice okna</value>
+    <value>Venster</value>
   </data>
   <data name="Anchorable_Dock" xml:space="preserve">
-    <value>Dokovat</value>
+    <value>Dokken</value>
   </data>
   <data name="Anchorable_DockAsDocument" xml:space="preserve">
-    <value>Dokovat jako záložku</value>
+    <value>Dokken als tabblad</value>
   </data>
   <data name="Anchorable_Float" xml:space="preserve">
-    <value>Změnit na plovoucí</value>
+    <value>Laten zweven</value>
   </data>
   <data name="Anchorable_Hide" xml:space="preserve">
-    <value>Skrýt</value>
+    <value>Verbergen</value>
   </data>
   <data name="Document_BtnPinned_Hint" xml:space="preserve">
-    <value>Přepnout připnutí</value>
+    <value>Schakel pin</value>
   </data>
   <data name="Document_Close" xml:space="preserve">
-    <value>Zavřít</value>
+    <value>Sluiten</value>
   </data>
   <data name="Document_CloseAll" xml:space="preserve">
-    <value>Zavřít vše</value>
+    <value>Alles sluiten</value>
   </data>
   <data name="Document_CloseAllButThis" xml:space="preserve">
-    <value>Zavřít vše kromě této záložky</value>
+    <value>Alles behalve deze sluiten</value>
   </data>
   <data name="Document_CxMenu_Hint" xml:space="preserve">
-    <value>Pozice okna</value>
+    <value>Laten zweven</value>
   </data>
   <data name="Document_DockAsDocument" xml:space="preserve">
-    <value>Dokovat jako záložku</value>
+    <value>Dokken als tabblad</value>
   </data>
   <data name="Document_Float" xml:space="preserve">
-    <value>Změnit na plovoucí</value>
+    <value>Laten zweven</value>
   </data>
   <data name="Document_MoveToNextTabGroup" xml:space="preserve">
-    <value>Přesunout do následující skupiny záložek</value>
+    <value>Naar volgende groep tabbladen</value>
   </data>
   <data name="Document_MoveToPreviousTabGroup" xml:space="preserve">
-    <value>Přesunout do předchozí skupiny záložek</value>
+    <value>Naar vorige groep tabbladen</value>
   </data>
   <data name="Document_NewHorizontalTabGroup" xml:space="preserve">
-    <value>Nová horizontální skupina záložek</value>
+    <value>Nieuwe horizontale groep tabbladen</value>
   </data>
   <data name="Document_NewVerticalTabGroup" xml:space="preserve">
-    <value>Nová vertikální skupina záložek</value>
+    <value>Nieuwe verticale groep tabbladen</value>
   </data>
   <data name="Window_Maximize" xml:space="preserve">
-    <value>Maximalizovat</value>
+    <value>Maximaliseren</value>
   </data>
   <data name="Window_Restore" xml:space="preserve">
-    <value>Obnovit</value>
+    <value>Terugzetten</value>
+  </data>
+  <data name="Anchorable_DetachToWindow" xml:space="preserve">
+    <value>Venster</value>
+  </data>
+  <data name="Document_CloseAllButPinned" xml:space="preserve">
+    <value>Alles sluiten behalve vastgemaakte tabbladen</value>
+  </data>
+  <data name="Document_PinTab" xml:space="preserve">
+    <value>Tabblad vastmaken</value>
+  </data>
+  <data name="Document_UnpinTab" xml:space="preserve">
+    <value>Tabblad losmaken</value>
+  </data>
+  <data name="Document_KeepTabOpen" xml:space="preserve">
+    <value>Tabblad openhouden</value>
   </data>
 </root>

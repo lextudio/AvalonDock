@@ -186,4 +186,19 @@
   <data name="Window_Restore" xml:space="preserve">
     <value>Restaurer</value>
   </data>
+  <data name="Anchorable_DetachToWindow" xml:space="preserve">
+    <value>Fenêtre</value>
+  </data>
+  <data name="Document_CloseAllButPinned" xml:space="preserve">
+    <value>Fermer tout sauf les onglets épinglés</value>
+  </data>
+  <data name="Document_PinTab" xml:space="preserve">
+    <value>Épingler l'onglet</value>
+  </data>
+  <data name="Document_UnpinTab" xml:space="preserve">
+    <value>Détacher l'onglet</value>
+  </data>
+  <data name="Document_KeepTabOpen" xml:space="preserve">
+    <value>Garder l'onglet ouvert</value>
+  </data>
 </root>

@@ -186,4 +186,19 @@
   <data name="Window_Restore" xml:space="preserve">
     <value>Przywróć</value>
   </data>
+  <data name="Anchorable_DetachToWindow" xml:space="preserve">
+    <value>Okno</value>
+  </data>
+  <data name="Document_CloseAllButPinned" xml:space="preserve">
+    <value>Zamknij wszystko oprócz przypiętych</value>
+  </data>
+  <data name="Document_PinTab" xml:space="preserve">
+    <value>Przypnij kartę</value>
+  </data>
+  <data name="Document_UnpinTab" xml:space="preserve">
+    <value>Odepnij kartę</value>
+  </data>
+  <data name="Document_KeepTabOpen" xml:space="preserve">
+    <value>Pozostaw kartę otwartą</value>
+  </data>
 </root>

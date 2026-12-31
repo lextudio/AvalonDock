@@ -186,4 +186,19 @@
   <data name="Window_Restore" xml:space="preserve">
     <value>元に戻す</value>
   </data>
+  <data name="Anchorable_DetachToWindow" xml:space="preserve">
+    <value>ウィンドウ</value>
+  </data>
+  <data name="Document_CloseAllButPinned" xml:space="preserve">
+    <value>ピン留めされたもの以外をすべて閉じる</value>
+  </data>
+  <data name="Document_PinTab" xml:space="preserve">
+    <value>タブをピン留めする</value>
+  </data>
+  <data name="Document_UnpinTab" xml:space="preserve">
+    <value>タブのピン留めを外す</value>
+  </data>
+  <data name="Document_KeepTabOpen" xml:space="preserve">
+    <value>タブを開いたままにする</value>
+  </data>
 </root>

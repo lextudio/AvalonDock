@@ -186,4 +186,19 @@
   <data name="Window_Restore" xml:space="preserve">
     <value>Restaurar</value>
   </data>
+  <data name="Anchorable_DetachToWindow" xml:space="preserve">
+    <value>Finestra</value>
+  </data>
+  <data name="Document_CloseAllButPinned" xml:space="preserve">
+    <value>Tanca-ho tot excepte les fixades</value>
+  </data>
+  <data name="Document_PinTab" xml:space="preserve">
+    <value>Fixa la pestanya</value>
+  </data>
+  <data name="Document_UnpinTab" xml:space="preserve">
+    <value>Deixa de fixar la pestanya</value>
+  </data>
+  <data name="Document_KeepTabOpen" xml:space="preserve">
+    <value>Mantén la pestanya oberta</value>
+  </data>
 </root>

@@ -186,4 +186,19 @@
   <data name="Window_Restore" xml:space="preserve">
     <value>还原</value>
   </data>
+  <data name="Anchorable_DetachToWindow" xml:space="preserve">
+    <value>窗口</value>
+  </data>
+  <data name="Document_CloseAllButPinned" xml:space="preserve">
+    <value>关闭除已固定以外的所有选项卡</value>
+  </data>
+  <data name="Document_PinTab" xml:space="preserve">
+    <value>固定选项卡</value>
+  </data>
+  <data name="Document_UnpinTab" xml:space="preserve">
+    <value>取消固定选项卡</value>
+  </data>
+  <data name="Document_KeepTabOpen" xml:space="preserve">
+    <value>保持选项卡打开</value>
+  </data>
 </root>

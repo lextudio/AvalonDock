@@ -186,4 +186,19 @@
   <data name="Window_Restore" xml:space="preserve">
     <value>Återställ</value>
   </data>
+  <data name="Anchorable_DetachToWindow" xml:space="preserve">
+    <value>Fönster</value>
+  </data>
+  <data name="Document_CloseAllButPinned" xml:space="preserve">
+    <value>Stäng alla utom fästa</value>
+  </data>
+  <data name="Document_PinTab" xml:space="preserve">
+    <value>Fäst flik</value>
+  </data>
+  <data name="Document_UnpinTab" xml:space="preserve">
+    <value>Lossa flik</value>
+  </data>
+  <data name="Document_KeepTabOpen" xml:space="preserve">
+    <value>Håll fliken öppen</value>
+  </data>
 </root>

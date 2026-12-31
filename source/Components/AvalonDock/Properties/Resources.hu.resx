@@ -186,4 +186,19 @@
   <data name="Window_Restore" xml:space="preserve">
     <value>Visszaállítás</value>
   </data>
+  <data name="Anchorable_DetachToWindow" xml:space="preserve">
+    <value>Ablak</value>
+  </data>
+  <data name="Document_CloseAllButPinned" xml:space="preserve">
+    <value>Összes bezárása a rögzítettek kivételével</value>
+  </data>
+  <data name="Document_PinTab" xml:space="preserve">
+    <value>Lap rögzítése</value>
+  </data>
+  <data name="Document_UnpinTab" xml:space="preserve">
+    <value>Lap rögzítésének feloldása</value>
+  </data>
+  <data name="Document_KeepTabOpen" xml:space="preserve">
+    <value>Lap nyitva tartása</value>
+  </data>
 </root>

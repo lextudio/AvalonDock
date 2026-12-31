@@ -183,4 +183,22 @@
   <data name="Window_Restore" xml:space="preserve">
     <value>Recuperar</value>
   </data>
+  <data name="Anchorable_DetachToWindow" xml:space="preserve">
+    <value>Janela</value>
+  </data>
+  <data name="Document_CloseAllButPinned" xml:space="preserve">
+    <value>Fechar Todos Exceto os Afixados</value>
+  </data>
+  <data name="Document_PinTab" xml:space="preserve">
+    <value>Afixar Aba</value>
+  </data>
+  <data name="Document_UnpinTab" xml:space="preserve">
+    <value>Desafixar Aba</value>
+  </data>
+  <data name="Document_KeepTabOpen" xml:space="preserve">
+    <value>Manter Aba Aberta</value>
+  </data>
+  <data name="Document_BtnPinned_Hint" xml:space="preserve">
+    <value>Alternar Estado de Afixação</value>
+  </data>
 </root>

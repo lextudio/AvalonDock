@@ -186,4 +186,19 @@
   <data name="Window_Restore" xml:space="preserve">
     <value>Restaurează</value>
   </data>
+  <data name="Anchorable_DetachToWindow" xml:space="preserve">
+    <value>Fereastră</value>
+  </data>
+  <data name="Document_CloseAllButPinned" xml:space="preserve">
+    <value>Închide tot, cu excepția celor fixate</value>
+  </data>
+  <data name="Document_PinTab" xml:space="preserve">
+    <value>Fixează fila</value>
+  </data>
+  <data name="Document_UnpinTab" xml:space="preserve">
+    <value>Anulează fixarea filei</value>
+  </data>
+  <data name="Document_KeepTabOpen" xml:space="preserve">
+    <value>Păstrează fila deschisă</value>
+  </data>
 </root>

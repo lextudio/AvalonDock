@@ -186,4 +186,19 @@
   <data name="Window_Restore" xml:space="preserve">
     <value>Wiederherstellen</value>
   </data>
+  <data name="Anchorable_DetachToWindow" xml:space="preserve">
+    <value>Fenster</value>
+  </data>
+  <data name="Document_CloseAllButPinned" xml:space="preserve">
+    <value>Alle außer angehefteten schließen</value>
+  </data>
+  <data name="Document_PinTab" xml:space="preserve">
+    <value>Registerkarte anheften</value>
+  </data>
+  <data name="Document_UnpinTab" xml:space="preserve">
+    <value>Registerkarte lösen</value>
+  </data>
+  <data name="Document_KeepTabOpen" xml:space="preserve">
+    <value>Registerkarte geöffnet lassen</value>
+  </data>
 </root>

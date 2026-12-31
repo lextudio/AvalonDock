@@ -186,4 +186,19 @@
   <data name="Window_Restore" xml:space="preserve">
     <value>보류 해제</value>
   </data>
+  <data name="Anchorable_DetachToWindow" xml:space="preserve">
+    <value>창</value>
+  </data>
+  <data name="Document_CloseAllButPinned" xml:space="preserve">
+    <value>고정된 탭을 제외하고 모두 닫기</value>
+  </data>
+  <data name="Document_PinTab" xml:space="preserve">
+    <value>탭 고정</value>
+  </data>
+  <data name="Document_UnpinTab" xml:space="preserve">
+    <value>탭 고정 해제</value>
+  </data>
+  <data name="Document_KeepTabOpen" xml:space="preserve">
+    <value>탭을 열린 상태로 유지</value>
+  </data>
 </root>
