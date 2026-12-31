@@ -43,11 +43,13 @@ jobs:
             11.0.x
 
       # A crash of the test host fails this step too, although its summary then says "Passed!" for the tests before it.
+      # -m:1: the frameworks one after another, since the tests share the keyboard focus of the desktop.
       - name: Test
         run: >
           dotnet test source/AutomationTest/AvalonDockTest/AvalonDockTest.csproj
           --configuration Release
           --filter "Category!=FlaUI"
+          -m:1
 
   publish:
     needs: test

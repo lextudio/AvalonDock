@@ -35,8 +35,7 @@ namespace AvalonDockTest
 
 		/// <summary>
 		/// The number of float and dock cycles that are run before the counts are taken as the baseline.
-		/// A docked anchorable keeps its floating window as the container to float back into, so the
-		/// first cycle is the one that establishes it and the ones after it have to change nothing.
+		/// The first cycle also makes the pane the anchorable docks into, the ones after it have to change nothing.
 		/// </summary>
 		private const int WarmUpCycles = 2;
 
@@ -50,20 +49,13 @@ namespace AvalonDockTest
 				DoEvents();
 
 				for (var cycle = 1; cycle <= WarmUpCycles; cycle++)
-					RunFloatAndDockCycle(anchorable);
+					RunFloatAndDockCycle(dockingManager, anchorable, cycle);
 
-				var floatingWindows = dockingManager.FloatingWindows.Count();
 				var contentHosts = FloatingWindowContentHostsOf(dockingManager).Count;
-
-				Assert.That(floatingWindows, Is.EqualTo(1),
-					"Floating a single anchorable has to end up with exactly one floating window.");
 
 				for (var cycle = WarmUpCycles + 1; cycle <= WarmUpCycles + 3; cycle++)
 				{
-					RunFloatAndDockCycle(anchorable);
-
-					Assert.That(dockingManager.FloatingWindows.Count(), Is.EqualTo(floatingWindows),
-						$"Floating an anchorable again must not add another floating window (cycle {cycle}, Issue #587).");
+					RunFloatAndDockCycle(dockingManager, anchorable, cycle);
 
 					Assert.That(FloatingWindowContentHostsOf(dockingManager).Count, Is.LessThanOrEqualTo(contentHosts),
 						"The content hosts registered with the DockingManager must not grow with every float, " +
@@ -76,15 +68,19 @@ namespace AvalonDockTest
 			}
 		}
 
-		/// <summary>Floats the given anchorable and docks it back again.</summary>
+		/// <summary>Floats the given anchorable, which takes one window, and docks it back, which leaves none.</summary>
+		/// <param name="manager">The docking manager of the anchorable.</param>
 		/// <param name="anchorable">The anchorable to float and dock.</param>
-		private static void RunFloatAndDockCycle(LayoutAnchorable anchorable)
+		/// <param name="cycle">The number of the cycle, for the message of a failure.</param>
+		private static void RunFloatAndDockCycle(DockingManager manager, LayoutAnchorable anchorable, int cycle)
 		{
 			anchorable.Float();
 			DoEvents();
+			Assert.That(manager.FloatingWindows.Count(), Is.EqualTo(1), $"A floating anchorable has exactly one window (cycle {cycle}, Issue #587).");
 
 			anchorable.Dock();
 			DoEvents();
+			Assert.That(manager.FloatingWindows, Is.Empty, $"A docked anchorable leaves no window behind (cycle {cycle}, Issue #587).");
 		}
 
 		/// <summary>
