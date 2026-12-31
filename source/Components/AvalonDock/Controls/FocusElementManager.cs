@@ -209,6 +209,10 @@ namespace AvalonDock.Controls
 		{
 			foreach (var manager in _managers)
 			{
+				// The hook hears the windows of its own thread only, and a manager in a window of another thread may not be touched here.
+				if (!manager.CheckAccess())
+					continue;
+
 				var hostContainingFocusedHandle = manager.FindLogicalChildren<HwndHost>().FirstOrDefault(hw => Win32Helper.IsChild(hw.Handle, e.GotFocusWinHandle));
 
 				if (hostContainingFocusedHandle != null)
