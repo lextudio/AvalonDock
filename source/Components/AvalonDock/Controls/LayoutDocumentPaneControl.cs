@@ -52,6 +52,9 @@ namespace AvalonDock.Controls
 		protected override void OnSelectionChanged(SelectionChangedEventArgs e)
 		{
 			base.OnSelectionChanged(e);
+			// A pane that appears, as after a change of the layout, selects the tab it shows. The user did not go there, so the
+			// keyboard stays with the content that is active, which can be in another pane or in a floating window.
+			if (!IsLoaded && _model.Root?.ActiveContent != null) return;
 			if (_model.SelectedContent != null)
 				_model.SelectedContent.IsActive = true;
 		}

@@ -51,6 +51,26 @@ namespace AvalonDockTest
 			});
 		}
 
+		/// <summary>The main window is built anew, and its panes select their tabs; that does not take the keyboard.</summary>
+		[Test]
+		public void ActiveDocumentInItsWindow_StaysActive_WhenTheMainWindowShowsAnother()
+		{
+			Run(true, (manager, oldLayout, window, documents) =>
+			{
+				documents[0].IsActive = true;
+				var newLayout = NewLayout();
+				var other = new LayoutDocument { Title = "Other", ContentId = "other", Content = new TextBox() };
+				newLayout.Descendents().OfType<LayoutDocumentPane>().First().Children.Add(other);
+
+				manager.Layout = newLayout;
+				DoEvents();
+
+				Assert.That(other.IsSelected, Is.True);
+				Assert.That(newLayout.ActiveContent, Is.SameAs(documents[0]));
+				Assert.That(manager.ActiveContent, Is.SameAs(documents[0].Content));
+			});
+		}
+
 		/// <summary>The title of the window is drawn with a template that is found this way; without it the title is the name of a type.</summary>
 		[Test]
 		public void BindingsThroughTheLayout_FollowTheWindowToTheNewLayout()
