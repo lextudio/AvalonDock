@@ -481,9 +481,11 @@ namespace AvalonDock.Controls
 				_attachDrag = true;
 				Activated += OnActivated;
 			}
-			else if (PlatformHelper.IsSingleSurface)
+			else if (PlatformHelper.IsSingleSurface || RuntimeInformation.IsOSPlatform(OSPlatform.Linux))
 			{
+				// Linux: as from the caption. The system move would carry the window without a word to the drop targets.
 				BeginPortableDrag(PointToScreen(Mouse.GetPosition(this)));
+				if (!PlatformHelper.IsSingleSurface) _portablePressPointer = _portableLastPointer; // a click is no drag
 			}
 			else
 			{
