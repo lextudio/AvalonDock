@@ -95,8 +95,15 @@ namespace AvalonDock.Layout
 				_root = Root;
 		}
 
-		/// <summary>Takes note of the root this element has now, after one of its parents moved to another layout.</summary>
-		internal void RefreshCachedRoot() => _root = Root;
+		/// <summary>Takes note of the root this element has now, after it or one of its parents moved to another layout.</summary>
+		/// <remarks>
+		/// The templates bind through it, as in Model.Root.Manager.DocumentTitleTemplate, and would go on asking the layout that was left.
+		/// </remarks>
+		internal void RefreshRoot()
+		{
+			_root = Root;
+			RaisePropertyChanged(nameof(Root));
+		}
 
 		/// <summary>
 		/// Executes the on parent changing operation.

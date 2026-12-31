@@ -5,6 +5,7 @@ namespace AvalonDockTest
 	using System.Linq;
 	using System.Windows;
 	using System.Windows.Controls;
+	using System.Windows.Data;
 	using System.Windows.Threading;
 
 	using NUnit.Framework;
@@ -47,6 +48,26 @@ namespace AvalonDockTest
 				Assert.That(items.Select(item => item.View), Is.EqualTo(views));
 				Assert.That(views.Select(LogicalTreeHelper.GetParent), Is.All.SameAs(manager));
 				Assert.That(newLayout.ActiveContent, Is.SameAs(documents[0]));
+			});
+		}
+
+		/// <summary>The title of the window is drawn with a template that is found this way; without it the title is the name of a type.</summary>
+		[Test]
+		public void BindingsThroughTheLayout_FollowTheWindowToTheNewLayout()
+		{
+			Run(true, (manager, oldLayout, window, documents) =>
+			{
+				var ofWindow = new FrameworkElement();
+				ofWindow.SetBinding(FrameworkElement.TagProperty, new Binding("Model.Root.Manager") { Source = window });
+				var ofDocument = new FrameworkElement();
+				ofDocument.SetBinding(FrameworkElement.TagProperty, new Binding("Root.Manager") { Source = documents[1] });
+				Assert.That(ofWindow.Tag, Is.SameAs(manager));
+
+				manager.Layout = NewLayout();
+				DoEvents();
+
+				Assert.That(ofWindow.Tag, Is.SameAs(manager));
+				Assert.That(ofDocument.Tag, Is.SameAs(manager));
 			});
 		}
 

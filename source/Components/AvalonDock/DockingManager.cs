@@ -459,8 +459,9 @@ namespace AvalonDock
 				// Added before it is removed, so that it is never without a layout.
 				newLayout.FloatingWindows.Add(model);
 				oldLayout.FloatingWindows.Remove(model);
+				model.RefreshRoot();
 				foreach (var element in model.Descendents().OfType<LayoutElement>())
-					element.RefreshCachedRoot();
+					element.RefreshRoot();
 				if (fwc != null) kept.Add(fwc);
 			}
 
