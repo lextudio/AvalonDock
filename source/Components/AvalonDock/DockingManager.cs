@@ -428,6 +428,45 @@ namespace AvalonDock
 			}
 		}
 
+		/// <summary>
+		/// Gets or sets a value indicating whether the floating windows of documents stay open, the same windows with the
+		/// same documents, when another <see cref="Layout"/> is set. The new layout then takes over their models. Floating
+		/// windows of anchorables belong to the layout and are always created anew.
+		/// </summary>
+		/// <remarks>
+		/// A window created anew blinks, and on Wayland it cannot be put where the old one was. The default is <see langword="false"/>.
+		/// </remarks>
+		[Browsable(false)]
+		[DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+		public bool KeepDocumentWindowsOnLayoutChange { get; set; }
+
+		/// <summary>Moves the floating windows of documents that stay open into the new layout.</summary>
+		/// <param name="oldLayout">The layout being replaced.</param>
+		/// <param name="newLayout">The layout that takes over.</param>
+		/// <returns>The controls of these windows.</returns>
+		private HashSet<LayoutFloatingWindowControl> TakeOverDocumentWindows(LayoutRoot oldLayout, LayoutRoot newLayout)
+		{
+			var kept = new HashSet<LayoutFloatingWindowControl>();
+			if (!KeepDocumentWindowsOnLayoutChange || !AllowFloatingWindows || oldLayout == null || newLayout == null) return kept;
+
+			// The windows ask their model for the manager at any time.
+			newLayout.Manager = this;
+			foreach (var model in oldLayout.FloatingWindows.OfType<LayoutDocumentFloatingWindow>().Where(model => model.IsValid).ToArray())
+			{
+				var fwc = _fwList.Concat(_fwHiddenList).FirstOrDefault(control => control.Model == model);
+				fwc?.CancelDrag();
+
+				// Added before it is removed, so that it is never without a layout.
+				newLayout.FloatingWindows.Add(model);
+				oldLayout.FloatingWindows.Remove(model);
+				foreach (var element in model.Descendents().OfType<LayoutElement>())
+					element.RefreshCachedRoot();
+				if (fwc != null) kept.Add(fwc);
+			}
+
+			return kept;
+		}
+
 		/// <summary>Provides derived classes an opportunity to handle changes to the <see cref="Layout"/> property.</summary>
 		/// <param name="oldLayout">The previous layout.</param>
 		/// <param name="newLayout">The new layout.</param>
@@ -440,34 +479,41 @@ namespace AvalonDock
 				DiscardDetachedWindowsOfReplacedLayout();
 			}
 
-			foreach (var fwc in _fwList.ToArray())
+			var activeContent = oldLayout?.ActiveContent;
+			var keptWindows = TakeOverDocumentWindows(oldLayout, newLayout);
+
+			foreach (var fwc in _fwList.Where(fwc => !keptWindows.Contains(fwc)).ToArray())
 			{
 				fwc.KeepContentVisibleOnClose = true;
 				fwc.InternalClose();
 			}
 
-			_fwList.Clear();
+			_fwList.RemoveAll(fwc => !keptWindows.Contains(fwc));
 
-			foreach (var fwc in _fwHiddenList.ToArray())
+			foreach (var fwc in _fwHiddenList.Where(fwc => !keptWindows.Contains(fwc)).ToArray())
 			{
 				fwc.InternalClose();
 			}
 
-			_fwHiddenList.Clear();
+			_fwHiddenList.RemoveAll(fwc => !keptWindows.Contains(fwc));
 			DetachDocumentsSource(oldLayout, DocumentsSource);
 			DetachAnchorablesSource(oldLayout, AnchorablesSource);
 
 			if (oldLayout != null && oldLayout.Manager == this)
 				oldLayout.Manager = null;
 
-			ClearLogicalChildrenList();
-			DetachLayoutItems();
+			ClearLogicalChildrenList(keptWindows);
+			DetachLayoutItems(keptWindows);
 
 			Layout.Manager = this;
 
 			AttachLayoutItems();
 			AttachDocumentsSource(newLayout, DocumentsSource);
 			AttachAnchorablesSource(newLayout, AnchorablesSource);
+
+			// Before the changes of the new layout are followed: the keyboard focus is still where it was.
+			if (activeContent != null && keptWindows.Any(fwc => fwc.Model.Descendents().Contains(activeContent)))
+				newLayout.ActiveContent = activeContent;
 
 			// A layout saved while floating was allowed still carries its floating windows. Dock them
 			// before any window is created for them, so loading a layout cannot bring the feature back.
@@ -481,12 +527,12 @@ namespace AvalonDock
 				RightSidePanel = CreateUIElementForModel(Layout.RightSide) as LayoutAnchorSideControl;
 				BottomSidePanel = CreateUIElementForModel(Layout.BottomSide) as LayoutAnchorSideControl;
 
-				foreach (var fw in Layout.FloatingWindows.Where(x => x.IsValid).ToArray())
+				foreach (var fw in Layout.FloatingWindows.Where(x => x.IsValid && !keptWindows.Any(fwc => fwc.Model == x)).ToArray())
 				{
 					CreateUIElementForModel(fw);
 				}
 
-				foreach (var fw in _fwList.ToArray())
+				foreach (var fw in _fwList.Where(fwc => !keptWindows.Contains(fwc)).ToArray())
 				{
 					if (fw.Model is LayoutAnchorableFloatingWindow window && window.RootPanel.IsMaximized)
 					{
@@ -2286,11 +2332,28 @@ namespace AvalonDock
 			RemoveLogicalChild(element);
 		}
 
-		private void ClearLogicalChildrenList()
+		private void ClearLogicalChildrenList(HashSet<LayoutFloatingWindowControl> keptWindows)
 		{
-			foreach (var child in _logicalChildren.Select(ch => ch.GetValueOrDefault<object>()).ToArray())
+			// What the windows that stay show: their own root, and the view and content of each document.
+			var kept = new HashSet<object>();
+			foreach (var fwc in keptWindows)
+			{
+				if ((fwc.Content as LayoutFloatingWindowControl.FloatingWindowContentHost)?.RootVisual is { } root) kept.Add(root);
+				foreach (var content in fwc.Model.Descendents().OfType<LayoutContent>())
+				{
+					if (content.Content != null) kept.Add(content.Content);
+					var layoutItem = _layoutItems.FirstOrDefault(item => item.LayoutElement == content);
+					if (layoutItem?.IsViewExists() == true) kept.Add(layoutItem.View);
+				}
+			}
+
+			foreach (var reference in _logicalChildren.ToArray())
+			{
+				var child = reference.GetValueOrDefault<object>();
+				if (child != null && kept.Contains(child)) continue;
 				RemoveLogicalChild(child);
-			_logicalChildren.Clear();
+				_logicalChildren.Remove(reference);
+			}
 		}
 
 		private bool IsNavigatorWindowActive => _navigatorWindow != null;
@@ -4162,11 +4225,17 @@ namespace AvalonDock
 		/// <summary>
 		/// Detaches all LayoutItems from their content and clears the private collection of LayoutItems.
 		/// </summary>
-		private void DetachLayoutItems()
+		/// <param name="keptWindows">The windows that stay open with their documents, whose items stay too.</param>
+		private void DetachLayoutItems(HashSet<LayoutFloatingWindowControl> keptWindows)
 		{
 			if (Layout == null) return;
-			_layoutItems.ForEach<LayoutItem>(i => i.Detach());
-			_layoutItems.Clear();
+			var kept = new HashSet<LayoutContent>(keptWindows.SelectMany(fwc => fwc.Model.Descendents().OfType<LayoutContent>()));
+			foreach (var layoutItem in _layoutItems.Where(item => !kept.Contains(item.LayoutElement)).ToArray())
+			{
+				layoutItem.Detach();
+				_layoutItems.Remove(layoutItem);
+			}
+
 			Layout.ElementAdded -= Layout_ElementAdded;
 			Layout.ElementRemoved -= Layout_ElementRemoved;
 		}

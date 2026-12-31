@@ -1829,6 +1829,13 @@ namespace AvalonDock.Controls
 			EndPortableDrag(drop: true);
 		}
 
+		/// <summary>Ends a drag of this window, on any backend, without dropping it.</summary>
+		internal void CancelDrag()
+		{
+			EndPortableDrag(drop: false);
+			AbortDrag();
+		}
+
 		/// <summary>
 		/// Ends a drag operation that is still in progress without dropping anything.
 		/// </summary>

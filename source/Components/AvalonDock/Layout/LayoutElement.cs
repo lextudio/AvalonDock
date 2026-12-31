@@ -95,6 +95,9 @@ namespace AvalonDock.Layout
 				_root = Root;
 		}
 
+		/// <summary>Takes note of the root this element has now, after one of its parents moved to another layout.</summary>
+		internal void RefreshCachedRoot() => _root = Root;
+
 		/// <summary>
 		/// Executes the on parent changing operation.
 		/// </summary>
