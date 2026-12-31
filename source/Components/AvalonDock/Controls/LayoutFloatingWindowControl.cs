@@ -481,9 +481,9 @@ namespace AvalonDock.Controls
 				_attachDrag = true;
 				Activated += OnActivated;
 			}
-			else if (PlatformHelper.IsSingleSurface || RuntimeInformation.IsOSPlatform(OSPlatform.Linux))
+			else if (UsePortableCaptionDrag)
 			{
-				// Linux: as from the caption. The system move would carry the window without a word to the drop targets.
+				// As from the caption. The system move would carry the window without a word to the drop targets.
 				BeginPortableDrag(PointToScreen(Mouse.GetPosition(this)));
 				if (!PlatformHelper.IsSingleSurface) _portablePressPointer = _portableLastPointer; // a click is no drag
 			}
@@ -1187,6 +1187,18 @@ namespace AvalonDock.Controls
 				return;
 			}
 
+			if (RuntimeInformation.IsOSPlatform(OSPlatform.OSX))
+			{
+				// The button went down in another window, and macOS then does not carry this one, without saying so.
+				var grip = GetTearOffPoint();
+				var cursor = PlatformHelper.GetCursorPosition();
+				_attachDrag = false;
+				BeginPortableDrag(cursor);
+				_portableDragOffset = grip;
+				UpdatePortableDragPosition(cursor);
+				return;
+			}
+
 			// X11 only: setting Left alone starts the drag (see OnPortableNativeLocationChanged) with the place the window had
 			// before Top is set, and the window would keep that distance to the pointer.
 			_isPlacedForDrag = PlatformHelper.IsX11(this);
@@ -1318,7 +1330,7 @@ namespace AvalonDock.Controls
 
 		// No legitimate drag in this app runs anywhere near this long - it exists purely as a backstop
 		// against a drag whose end was missed (see OnPortableNativeDragTick), so it can be generous.
-		private static readonly TimeSpan MaxPortableDragDuration = TimeSpan.FromSeconds(15);
+		private static readonly TimeSpan MaxPortableDragDuration = TimeSpan.FromMinutes(2);
 
 		// See OnPortableNativeDragTick: synthetic (injected) mouse-downs are not reflected in the
 		// physical HID button state immediately, so the button-state watchdog must not run before
@@ -1516,6 +1528,8 @@ namespace AvalonDock.Controls
 			var position = new Point(requestedLeft, requestedTop);
 			// On a single surface the pointer is in its pixels, and a window is placed in device-independent units.
 			if (PlatformHelper.IsSingleSurface) position = this.TransformToDeviceDPI(position);
+			if (RuntimeInformation.IsOSPlatform(OSPlatform.OSX))
+				position = MacOSScreens.KeepWithPointer(new Rect(position, new Size(ActualWidth, ActualHeight)), pointer, MacOSScreens.GetBounds());
 			PlatformHelper.SetWindowPosition(this, position.X, position.Y);
 			_dragService?.UpdateMouseLocation(pointer);
 		}
