@@ -5,7 +5,7 @@
 		<RootNamespace>AvalonDock.Core</RootNamespace>
 		<AssemblyName>AvalonDock.Core</AssemblyName>
 		<PackageId>LeXtudio.Docking.Core</PackageId>
-		<Description>UI-agnostic core interfaces and base classes for AvalonDock docking layout engine.</Description>
+		<Description>Interfaces and base classes without UI of LeXtudio's build of AvalonDock, the WPF docking layout by Dirkster99 and contributors, for OpenAvalon. Not an official package of the AvalonDock project.</Description>
 		<LangVersion>latest</LangVersion>
 		<Nullable>enable</Nullable>
 		<ImplicitUsings>disable</ImplicitUsings>

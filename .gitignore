@@ -32,3 +32,6 @@ nupkg/
 
 # WPF temporary project files generated during builds
 *_wpftmp.csproj
+
+# dist.publish2nugetdotorg.ps1
+/artifacts/

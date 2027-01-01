@@ -5,7 +5,7 @@
 		<RootNamespace>AvalonDock</RootNamespace>
 		<AssemblyName>AvalonDock.Serializer.Xml</AssemblyName>
 		<PackageId>LeXtudio.Docking.Serializer.Xml</PackageId>
-		<Description>XML layout serializer for AvalonDock layout persistence.</Description>
+		<Description>Saves and restores layouts as XML, for LeXtudio's build of AvalonDock, the WPF docking layout by Dirkster99 and contributors, for OpenAvalon. Not an official package of the AvalonDock project.</Description>
 		<LangVersion>latest</LangVersion>
 		<Nullable>disable</Nullable>
 		<ImplicitUsings>disable</ImplicitUsings>

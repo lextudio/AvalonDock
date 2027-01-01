@@ -91,7 +91,8 @@ jobs:
         with:
           name: packages
           path: nupkg/*
-          retention-days: 30
+          # dist.publish2nugetdotorg.ps1 signs the files of this artifact.
+          retention-days: 90
 
       - name: Publish
         if: github.ref == 'refs/heads/opendevelop'

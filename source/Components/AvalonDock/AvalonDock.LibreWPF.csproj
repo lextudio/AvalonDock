@@ -6,6 +6,7 @@
 		<AssemblyName>AvalonDock</AssemblyName>
 		<RootNamespace>AvalonDock</RootNamespace>
 		<PackageId>LeXtudio.Docking.OpenAvalon</PackageId>
+		<Description>LeXtudio's build of AvalonDock, the WPF docking layout by Dirkster99 and contributors, for OpenAvalon: it runs on Windows, macOS and Linux. Not an official package of the AvalonDock project; for Microsoft's WPF use Dirkster.AvalonDock.</Description>
 		<SignAssembly>true</SignAssembly>
 		<AssemblyOriginatorKeyFile>sn.snk</AssemblyOriginatorKeyFile>
 		<GenerateAssemblyInfo>false</GenerateAssemblyInfo>

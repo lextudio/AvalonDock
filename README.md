@@ -428,7 +428,7 @@ Version 5.0.0 includes several breaking changes. See the full [Breaking Changes]
 
 This project requires **Windows** (WPF is Windows-only) and **.NET SDK 9.0.x / 10.0.x / 11.0.x**.
 
-The LibreWPF line (`source/AvalonDock.LibreWPF.sln`, packages `Dirkster.AvalonDock*.OpenAvalon`) builds on
+The LibreWPF line (`source/AvalonDock.LibreWPF.sln`, packages `LeXtudio.Docking.*`) builds on
 Windows, macOS and Linux with the .NET 10 SDK. The libraries restore from nuget.org. The sample apps and the DevFlow
 tests, which the solution includes, also need the DevFlow packages from GitHub Packages and so a token with
 `read:packages`.

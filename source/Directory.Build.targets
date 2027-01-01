@@ -1,6 +1,25 @@
 <Project>
 
 	<!--
+		The packages of lextudio's fork say that they are its build of AvalonDock. Here and not in Directory.Build.props,
+		because the package id is known only after the project file; the Dirkster.* packages keep upstream's texts.
+	-->
+	<PropertyGroup Condition="$(PackageId.StartsWith('LeXtudio.Docking.'))">
+		<Authors>Dirkster99 and the AvalonDock contributors, LeXtudio</Authors>
+		<PackageProjectUrl>https://github.com/lextudio/AvalonDock</PackageProjectUrl>
+		<RepositoryUrl Condition="'$(RepositoryUrl)' == 'https://github.com/Dirkster99/AvalonDock'">https://github.com/lextudio/AvalonDock</RepositoryUrl>
+		<PackageTags>wpf;avalondock;docking;layout;openavalon;macos;linux;cross-platform</PackageTags>
+		<PackageIcon>company_logo_512.png</PackageIcon>
+		<PackageReadmeSourceFile>$(MSBuildThisFileDirectory)Packaging\README.md</PackageReadmeSourceFile>
+		<DebugType>portable</DebugType>
+		<EmbedUntrackedSources>true</EmbedUntrackedSources>
+		<ContinuousIntegrationBuild Condition="'$(CI)' == 'true'">true</ContinuousIntegrationBuild>
+	</PropertyGroup>
+	<ItemGroup Condition="$(PackageId.StartsWith('LeXtudio.Docking.'))">
+		<None Include="$(MSBuildThisFileDirectory)Packaging\company_logo_512.png" Pack="true" PackagePath="" Visible="false" />
+	</ItemGroup>
+
+	<!--
 		OpenAvalon: executables get OpenAvalon.Wpf.Bootstrap.cs (and OpenAvalon.WinForms.Bootstrap.cs) compiled in from the SDK.
 		It is not our code and has no file header, so StyleCop would report SA1633/SA1649 for it. Mark
 		it as generated code through a global analyzer config written next to the build outputs.
