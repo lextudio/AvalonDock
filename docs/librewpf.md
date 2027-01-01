@@ -23,9 +23,10 @@
 > it from lextudio's GitHub Packages feed (`NuGet.config`, needs a token with `read:packages`). The samples use the
 > `LeXtudio.DevFlow.Agent.Wpf.OpenAvalon` agent: the agents up to 0.3.1 look for the old `ProGPU.Wpf` assembly, so
 > on OpenAvalon they cannot wake the native loop or map a window to its native number. `release.yml` builds
-> `Dirkster.AvalonDock.OpenAvalon`, `Dirkster.AvalonDock.Themes.VS.OpenAvalon`,
-> `Dirkster.AvalonDock.Themes.VS2013.OpenAvalon` and `Dirkster.AvalonDock.Themes.Arc.OpenAvalon` (`net10.0`) and
-> pushes them to nuget.org with the classic packages. `Core` and `Serializer.Xml` are the shared classic packages.
+> `LeXtudio.Docking.OpenAvalon`, `LeXtudio.Docking.Themes.VS.OpenAvalon`,
+> `LeXtudio.Docking.Themes.VS2013.OpenAvalon` and `LeXtudio.Docking.Themes.Arc.OpenAvalon` (`net10.0`) and
+> pushes them to nuget.org with the classic packages. `LeXtudio.Docking.Core` and `LeXtudio.Docking.Serializer.Xml` belong to them;
+> in this tree the classic packages would depend on that `Core` too, so only upstream releases the classic ones.
 > `OpenAvalon.Sdk` also replaces WPF on
 > Windows, so the Windows DevFlow leg no longer runs on real WPF; `ci.yml` covers that. Still as it was with the
 > LibreWPF packages (issue #609) and to be re-checked on OpenAvalon: the interop pane shows a placeholder unless
@@ -926,11 +927,11 @@ Package mapping (what OpenDevelop consumes, from `NuGet.config`):
 
 | Package | Line | Project |
 |---|---|---|
-| `Dirkster.AvalonDock.Core` | shared | `Components/AvalonDock.Core` |
-| `Dirkster.AvalonDock.Serializer.Xml` | shared | `Components/AvalonDock.Serializer.Xml` |
-| `Dirkster.AvalonDock.OpenAvalon` | LibreWPF | `Components/AvalonDock/AvalonDock.LibreWPF.csproj` |
-| `Dirkster.AvalonDock.Themes.VS.OpenAvalon`, `...VS2013.OpenAvalon` | LibreWPF | `...Themes.VS/...VS.LibreWPF.csproj`, `...Themes.VS2013/...VS2013.LibreWPF.csproj` |
-| `Dirkster.AvalonDock.Themes.Arc.OpenAvalon` | LibreWPF | `...Themes.Arc/...Arc.LibreWPF.csproj` (published, not consumed by OpenDevelop) |
+| `LeXtudio.Docking.Core` | shared | `Components/AvalonDock.Core` |
+| `LeXtudio.Docking.Serializer.Xml` | shared | `Components/AvalonDock.Serializer.Xml` |
+| `LeXtudio.Docking.OpenAvalon` | LibreWPF | `Components/AvalonDock/AvalonDock.LibreWPF.csproj` |
+| `LeXtudio.Docking.Themes.VS.OpenAvalon`, `...VS2013.OpenAvalon` | LibreWPF | `...Themes.VS/...VS.LibreWPF.csproj`, `...Themes.VS2013/...VS2013.LibreWPF.csproj` |
+| `LeXtudio.Docking.Themes.Arc.OpenAvalon` | LibreWPF | `...Themes.Arc/...Arc.LibreWPF.csproj` (published, not consumed by OpenDevelop) |
 | `Dirkster.AvalonDock`, `.Themes.*` (no suffix) | WPF | the original projects |
 
 ### 11.4 How the two lines share source (what was measured)

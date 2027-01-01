@@ -3,7 +3,7 @@
 	<PropertyGroup>
 		<AssemblyName>AvalonDock.Themes.Arc</AssemblyName>
 		<RootNamespace>AvalonDock.Themes</RootNamespace>
-		<PackageId>Dirkster.AvalonDock.Themes.Arc.OpenAvalon</PackageId>
+		<PackageId>LeXtudio.Docking.Themes.Arc.OpenAvalon</PackageId>
 		<AssemblyOriginatorKeyFile>sn.snk</AssemblyOriginatorKeyFile>
 		<SignAssembly>true</SignAssembly>
 		<GenerateDocumentationFile>true</GenerateDocumentationFile>

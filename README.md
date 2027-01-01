@@ -61,16 +61,16 @@ Be sure to check out the [Wiki](https://github.com/Dirkster99/AvalonDock/wiki) a
 
 Builds of AvalonDock for [OpenAvalon](https://github.com/lextudio/openavalon), a portable WPF implementation (the
 successor of the LibreWPF packages) that runs on **Windows, macOS and Linux**. They are built from the same sources as
-the WPF packages and published on nuget.org with them. Use them instead of the WPF packages of the same name (without
-the `.OpenAvalon` suffix).
-`Core`, the serializers, `Mvvm*` and `DependencyInjection` are `netstandard2.0` and work with both lines.
+the WPF packages and published on nuget.org with them. Use them instead of the WPF packages, not together
+with them: the assemblies have the same names. `LeXtudio.Docking.Core` and `LeXtudio.Docking.Serializer.Xml`
+(`netstandard2.0`) belong to them.
 
 | Package | Description |
 |:--------|:------------|
-| Dirkster.AvalonDock.OpenAvalon | Docking framework for OpenAvalon (`net10.0`) |
-| Dirkster.AvalonDock.Themes.Arc.OpenAvalon | Arc theme for OpenAvalon |
-| Dirkster.AvalonDock.Themes.VS.OpenAvalon | Visual Studio Themes (2015, 2022) for OpenAvalon |
-| Dirkster.AvalonDock.Themes.VS2013.OpenAvalon | Visual Studio 2013 theme for OpenAvalon |
+| LeXtudio.Docking.OpenAvalon | Docking framework for OpenAvalon (`net10.0`) |
+| LeXtudio.Docking.Themes.Arc.OpenAvalon | Arc theme for OpenAvalon |
+| LeXtudio.Docking.Themes.VS.OpenAvalon | Visual Studio Themes (2015, 2022) for OpenAvalon |
+| LeXtudio.Docking.Themes.VS2013.OpenAvalon | Visual Studio 2013 theme for OpenAvalon |
 
 The `Dirkster.AvalonDock*.LibreWPF` packages on nuget.org get no further versions.
 
@@ -94,9 +94,9 @@ For a cross-platform OpenAvalon application (project `Sdk="OpenAvalon.Sdk"`, .NE
 pinned as described in [Installation](docs/getting-started/installation.md#openavalon-windows-macos-linux):
 
 ```bash
-dotnet add package Dirkster.AvalonDock.OpenAvalon
-dotnet add package Dirkster.AvalonDock.Themes.Arc.OpenAvalon
-dotnet add package Dirkster.AvalonDock.Mvvm        # shared packages work unchanged
+dotnet add package LeXtudio.Docking.OpenAvalon
+dotnet add package LeXtudio.Docking.Themes.Arc.OpenAvalon
+dotnet add package LeXtudio.Docking.Serializer.Xml
 ```
 
 ---

@@ -123,8 +123,8 @@ These packages and OpenAvalon are on nuget.org. Pin the SDK version in your `glo
 Then, in a project with `Sdk="OpenAvalon.Sdk"`:
 
 ```bash
-dotnet add package Dirkster.AvalonDock.OpenAvalon
-dotnet add package Dirkster.AvalonDock.Themes.Arc.OpenAvalon
+dotnet add package LeXtudio.Docking.OpenAvalon
+dotnet add package LeXtudio.Docking.Themes.Arc.OpenAvalon
 ```
 
-`Dirkster.AvalonDock.Core` and `Dirkster.AvalonDock.Serializer.Xml` are shared with the classic packages. Use the `.OpenAvalon` packages only in a project built with `OpenAvalon.Sdk`, and don't mix them with the classic `Dirkster.AvalonDock` package in the same app. Background and test notes are in `docs/librewpf.md` in the repository.
+`LeXtudio.Docking.Core` and `LeXtudio.Docking.Serializer.Xml` are the builds of `Dirkster.AvalonDock.Core` and `Dirkster.AvalonDock.Serializer.Xml` for these packages, with the same assembly names. Use the `.OpenAvalon` packages only in a project built with `OpenAvalon.Sdk`, and don't mix them with the classic `Dirkster.AvalonDock` package in the same app. Background and test notes are in `docs/librewpf.md` in the repository.

@@ -4,7 +4,7 @@
 		<TargetFrameworks>netstandard2.0</TargetFrameworks>
 		<RootNamespace>AvalonDock.Core</RootNamespace>
 		<AssemblyName>AvalonDock.Core</AssemblyName>
-		<PackageId>Dirkster.AvalonDock.Core</PackageId>
+		<PackageId>LeXtudio.Docking.Core</PackageId>
 		<Description>UI-agnostic core interfaces and base classes for AvalonDock docking layout engine.</Description>
 		<LangVersion>latest</LangVersion>
 		<Nullable>enable</Nullable>
